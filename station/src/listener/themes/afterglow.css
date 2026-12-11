@@ -37,12 +37,12 @@ body { font-family: var(--font-body); color: var(--on-wash); }
 header { font-size: 1.05rem; font-weight: 600; }
 .wordmark { font-family: var(--font-display); font-size: 1.7rem; letter-spacing: 0.01em; }
 .on-air { border-radius: 3px; background: #fff; color: var(--wash-deep); font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; }
-.on-air i { background: var(--wash-mid); animation: blink 1.6s ease-in-out infinite; }
+.on-air i { background: var(--wash-mid); }
 .signin, .owner-badge { font-weight: 800; color: var(--on-wash); }
 .owner-badge { background: var(--drawer-bg); color: var(--ink); border-radius: 3px; }
 .signin:focus-visible, .btn:focus-visible, .drawer-tab:focus-visible, .settings-btn:focus-visible { outline: 3px solid var(--focus-on-wash); outline-offset: 3px; }
 
-.titles { background: rgba(0, 0, 0, 0.28); border-left: 8px solid var(--drawer-bg); }
+.titles { align-self: end; background: rgba(0, 0, 0, 0.28); border-left: 8px solid var(--accent-on-wash, var(--drawer-bg)); }
 .label { font-size: 0.85rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
 .titles .label, .titles h1 { background: rgba(0, 0, 0, 0.5); }
 h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
@@ -50,7 +50,7 @@ h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
 /* ---------- player ---------- */
 .player-frame { background: #000; }
 .player-frame.idle { background: linear-gradient(135deg, var(--wash-deep), #000); }
-.notice { background: rgba(0, 0, 0, 0.6); border-left-color: var(--drawer-bg); }
+.notice { background: rgba(0, 0, 0, 0.6); border-left-color: var(--accent-on-wash, var(--drawer-bg)); }
 
 /* song indicator: progress line + state marker under the player; real player state, never covers it */
 .song-indicator { font-weight: 800; font-size: 0.95rem; }
@@ -62,11 +62,11 @@ h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
 .song-indicator .progress span { background: #fff; }
 
 .btn { border-radius: 999px; background: #fff; color: var(--wash-deep); font-weight: 800; font-size: 1.1rem; cursor: pointer; }
-.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 1; background: transparent; color: #fff; box-shadow: inset 0 0 0 3px currentColor; cursor: not-allowed; }
 .play { border-radius: 50%; font-size: 0; }
 .play-icon { margin-left: 8px; border-style: solid; border-width: 19px 0 19px 30px; border-color: transparent transparent transparent var(--wash-mid); }
 .up-next { border-color: #fff; font-size: 1.2rem; line-height: 1.3; }
-.up-next b { border-left-color: var(--drawer-bg); font-weight: 800; }
+.up-next b { border-left-color: var(--accent-on-wash, var(--drawer-bg)); font-weight: 800; }
 
 .request-line { font-size: 1rem; font-weight: 600; }
 footer .signin { font-size: 0.9rem; font-weight: 600; }
@@ -134,10 +134,11 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
 
 .feed-row { padding: 12px 0; border-bottom: 1px solid var(--rule); }
 .feed-row img { border-radius: 50%; }
-.feed-name { font-weight: 800; white-space: nowrap; text-overflow: ellipsis; }
+.feed-name { font-weight: 800; overflow-wrap: anywhere; }
+.feed-len, .up-next .dur { font-variant-numeric: tabular-nums; }
 .feed-dedication { margin-top: 4px !important; font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: 1.15rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 
-.chip { display: inline-block; padding: 4px 10px; font-size: 0.78rem; font-weight: 800; white-space: nowrap; border: 2px solid var(--ink); color: var(--ink); }
+.chip { display: inline-block; padding: 4px 10px; font-size: 0.8125rem; font-weight: 800; white-space: nowrap; border: 2px solid var(--ink); color: var(--ink); }
 .mode-open, .status-queued { background: var(--ink); color: var(--drawer-bg); }
 .mode-approve, .status-waiting { background: #fff; color: var(--ink); }
 .mode-off { background: transparent; color: var(--bad); border-color: var(--bad); }
@@ -146,7 +147,7 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
 .chip.in-library { background: transparent; }
 .waiting-badge { background: var(--ink); color: var(--drawer-bg); min-width: 28px; text-align: center; font-size: 0.9rem; }
 .seg { min-height: 64px; padding: 8px 10px; border: 3px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; gap: 2px; text-align: left; }
-.seg small { font-size: 0.78rem; }
+.seg small { font-size: 0.875rem; }
 .seg.on { background: var(--ink); color: var(--drawer-bg); }
 
 /* look switch (header): two native radios styled as a segmented control */
@@ -172,5 +173,3 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
   .shell { transition: none; }
 }
 }
-
-@keyframes blink { 50% { opacity: 0.35; } }

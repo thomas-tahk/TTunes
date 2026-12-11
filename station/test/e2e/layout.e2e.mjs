@@ -47,7 +47,9 @@ try {
     const a = await boxes(page, "afterglow");
     const s = await boxes(page, "theset");
     check(within(a.player, s.player), `@${w}x${h} player box matches (afterglow ${fmt(a.player)} / theset ${fmt(s.player)})`);
-    check(within(a.title, s.title), `@${w}x${h} title box matches (afterglow ${fmt(a.title)} / theset ${fmt(s.title)})`);
+    // M6 F7: Afterglow's side-desk plate hugs its content and sits at the player's bottom; The Set keeps the full-height grille. Same x and width only there.
+    if (w === 1280) check(a.title.x === s.title.x && a.title.width === s.title.width && a.title.height <= s.title.height, `@${w}x${h} title column matches in x/width, Afterglow plate no taller (afterglow ${fmt(a.title)} / theset ${fmt(s.title)})`);
+    else check(within(a.title, s.title), `@${w}x${h} title box matches (afterglow ${fmt(a.title)} / theset ${fmt(s.title)})`);
   }
   // Hint bubble: sits right above the request tab, points down at it, stays on screen, and never covers the title text or the player.
   await page.setViewportSize({ width: 1280, height: 800 });
