@@ -38,7 +38,7 @@ const pill = async (page) => ({ text: (await page.locator(".on-air").textContent
 // G2: player at least 200px tall, 16:9 within 2% once wide enough.
 const g2 = async (page, label) => { const b = await box(page, ".player-host"); check(b.height >= 200 && (b.width < 356 || Math.abs(b.width / b.height - 16 / 9) < 0.02), `${label}: G2 player ${Math.round(b.width)}x${Math.round(b.height)}`); };
 // G5: text colour on its (possibly transparent) background chain is at least 4.5:1.
-const g5 = async (page, sel, label) => {
+const g5Pill = async (page, sel, label) => {
   const ratio = await page.locator(sel).first().evaluate((el) => {
     const parse = (c) => c.match(/[\d.]+/g).map(Number);
     const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
@@ -49,6 +49,24 @@ const g5 = async (page, sel, label) => {
     return hi / lo;
   });
   check(ratio >= 4.5, `${label}: G5 contrast ${ratio.toFixed(2)}`);
+};
+const lumOf = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+const ratioOf = (a, b) => (Math.max(lumOf(a), lumOf(b)) + 0.05) / (Math.min(lumOf(a), lumOf(b)) + 0.05);
+// G5 for the band: the colour behind the text is read from a real screenshot of the band with its text made transparent.
+const g5Band = async (page, label) => {
+  const span = page.locator(".song-indicator.idle span").first();
+  const fg = await span.evaluate((e) => getComputedStyle(e).color.match(/[\d.]+/g).slice(0, 3).map(Number));
+  await span.evaluate((e) => { e.style.color = "transparent"; });
+  const png = (await page.locator(".song-indicator.idle").screenshot()).toString("base64");
+  await span.evaluate((e) => { e.style.color = ""; });
+  const bg = await page.evaluate(async (b64) => {
+    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+    const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+    return [...x.getImageData(Math.min(img.width - 1, 70), Math.floor(img.height / 2), 1, 1).data].slice(0, 3);
+  }, png);
+  check(ratioOf(fg, bg) >= 4.5, `${label}: G5 band text vs rendered pixel ${ratioOf(fg, bg).toFixed(2)}`);
+  check((await span.innerText()).trim().length > 0, `${label}: band text is not empty`);
 };
 const box = (page, sel) => page.locator(sel).first().boundingBox();
 const within = (a, b) => ["x", "y", "width", "height"].every((k) => Math.abs(a[k] - b[k]) <= 2);
@@ -71,8 +89,8 @@ try {
     check(/^live$/i.test(p.text) && p.dots === 1, `${label}: pill "${p.text}" with its dot`);
     check(await noHScroll(page), `${label}: no horizontal scroll`);
     await g2(page, label);
-    await g5(page, ".song-indicator.idle span", `${label} band`);
-    await g5(page, ".on-air", `${label} pill`);
+    await g5Band(page, `${label}`);
+    await g5Pill(page, ".on-air", `${label} pill`);
     if (w === "320" && layout === "side") {
       const t = await box(page, ".titles");
       check(t.y + t.height <= 568, `${label}: title bottom ${Math.round(t.y + t.height)} <= 568`);
@@ -116,36 +134,57 @@ try {
     check(p.dots === 0 && p.vis === "hidden" && p.box.width > 40 && p.box.height > 15, `${look} ${tag} loading: pill hidden but sized (${Math.round(p.box.width)}x${Math.round(p.box.height)})`);
     check((await loading.locator(".song-indicator.idle").innerText()).trim() === "Tuning in", `${look} ${tag} loading: band reads "Tuning in"`);
     await g2(loading, `${look} ${tag} loading`);
-    await g5(loading, ".song-indicator.idle span", `${look} ${tag} loading band`);
+    await g5Band(loading, `${look} ${tag} loading`);
     const mb = await box(loading, ".message");
-    check(tag === "phone" || mb.x > lb.x + lb.width - 2, `${look} ${tag} loading: message sits right of the frame on desk`);
+    check(tag === "phone" || mb.x > lb.x + lb.width - 2, `${look} ${tag} loading: message ${tag === "phone" ? "(phone, not asserted)" : "sits right of the frame"}`);
     check(mb.y + mb.height <= size[1], `${look} ${tag} loading: message inside the first screen`);
     check(await noHScroll(loading), `${look} ${tag} loading: no horizontal scroll`);
     await shot(loading, `loading-${look}-${tag}`);
     release();
     await loading.context().close();
 
-    const err = await open(look, "side", size);
-    await err.route("**/api/now", (r) => r.abort());
-    await err.goto(BASE);
-    await err.getByText("Can't reach the station").waitFor();
-    const sb = await box(err, ".player-stage");
-    check(!!sb && within(sb, readyBox), `${look} ${tag} error: .player-stage matches ready box`);
-    p = await pill(err);
-    check(p.vis === "visible" && p.dots === 0 && /^off air$/i.test(p.text), `${look} ${tag} error: pill "${p.text}", no dot`);
-    await shot(err, `error-${look}-${tag}`);
-    await err.context().close();
+  }
 
-    const off = await open(look, "side", size);
-    await off.route("**/api/now", (r) => r.fulfill({ json: nowEmpty }));
-    await off.goto(BASE);
-    await off.getByRole("heading", { name: "Off air" }).waitFor();
-    const ob = await box(off, ".player-stage");
-    check(!!ob && within(ob, readyBox), `${look} ${tag} offair: .player-stage matches ready box`);
-    p = await pill(off);
-    check(p.vis === "visible" && p.dots === 0 && /^off air$/i.test(p.text), `${look} ${tag} offair: pill "${p.text}", no dot`);
-    await shot(off, `offair-${look}-${tag}`);
-    await off.context().close();
+  // Error / off air: both looks x both layouts x three sizes. Side reserves the empty frame, Stacked is message-only; the recovery button is always above the fold.
+  const states = [["error", "Can't reach the station", "No signal", (pg) => pg.route("**/api/now", (r) => r.abort())], ["offair", "Off air", "Off air", (pg) => pg.route("**/api/now", (r) => r.fulfill({ json: nowEmpty }))]];
+  for (const look of ["afterglow", "theset"]) for (const layout of ["side", "stacked"]) for (const [w, size] of Object.entries(SIZES)) {
+    const readyPage = await open(look, layout, size);
+    await readyPage.goto(BASE);
+    await readyPage.getByTestId("now-title").waitFor();
+    await readyPage.waitForTimeout(300);
+    const readyBox = await box(readyPage, ".player-stage");
+    await readyPage.context().close();
+    for (const [name, heading, band, stub] of states) {
+      const label = `${look} ${layout} @${w} ${name}`;
+      const pg = await open(look, layout, size);
+      await stub(pg);
+      await pg.goto(BASE);
+      await pg.getByRole("heading", { name: heading }).waitFor();
+      await pg.waitForTimeout(300);
+      const p = await pill(pg);
+      check(p.vis === "visible" && p.dots === 0 && /^off air$/i.test(p.text), `${label}: pill "${p.text}", no dot`);
+      if (layout === "side") {
+        const sb = await box(pg, ".player-stage");
+        check(!!sb && within(sb, readyBox), `${label}: .player-stage matches ready box`);
+        check((await pg.locator(".song-indicator.idle").innerText()).trim() === band, `${label}: band reads "${band}"`);
+        await g5Band(pg, label);
+      } else {
+        check((await pg.locator(".player-stage").count()) === 0, `${label}: message only on Stacked`);
+      }
+      const btn = await box(pg, ".message .btn");
+      check(btn.y + btn.height <= size[1], `${label}: recovery button bottom ${Math.round(btn.y + btn.height)} <= ${size[1]}`);
+      check(await noHScroll(pg), `${label}: no horizontal scroll`);
+      if (look === "theset") {
+        const c = await pg.evaluate(() => {
+          const n = (e, k) => getComputedStyle(e)[k].match(/[\d.]+/g).slice(0, 3).map(Number);
+          const b = document.querySelector(".message .btn");
+          return { fill: n(b, "backgroundColor"), ink: n(b, "color"), shell: n(document.querySelector(".shell"), "backgroundColor") };
+        });
+        check(ratioOf(c.fill, c.shell) >= 3 && ratioOf(c.ink, c.fill) >= 4.5, `${label}: button vs shell ${ratioOf(c.fill, c.shell).toFixed(2)}, label ${ratioOf(c.ink, c.fill).toFixed(2)}`);
+      }
+      await shot(pg, `${name}-${look}-${layout}-${w}`);
+      await pg.context().close();
+    }
   }
   console.log("E2E PASS");
 } finally {

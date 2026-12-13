@@ -69,14 +69,14 @@ function useHintDismissed(drawerOpen: boolean): [boolean, () => void] {
   return [gone, dismiss];
 }
 
-function IdleFrame({ videoId, text }: { videoId?: string; text?: string }) {
+function IdleFrame({ videoId, text }: { videoId?: string; text: string }) {
   return (
     <>
       <div className="player-frame idle">
         <div className="player-host">{videoId && <img className="idle-art" src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`} alt="" />}</div>
       </div>
-      <p className="song-indicator idle" aria-hidden={text ? undefined : true}>
-        <span>{text ?? "\u00a0"}</span>
+      <p className="song-indicator idle">
+        <span>{text}</span>
       </p>
     </>
   );
@@ -109,6 +109,7 @@ export function App() {
   const [waitingOnRequest, setWaitingOnRequest] = useState(false); // mirrors `mine`, which needs the station's view first
   const { view, serverTime, retry, show } = useStation(shouldPoll({ started, paused, owner, requestActive: waitingOnRequest }));
   const playingNow = view.status === "ready" ? view.playing : null;
+  const live = !!playingNow?.current;
   const { feed, mine, afterPost, reloadFeed } = useRequests(playingNow);
   useEffect(() => setWaitingOnRequest(requestActive(mine)), [mine]);
   const [hintGone, dismissHint] = useHintDismissed(drawerOpen);
@@ -171,12 +172,12 @@ export function App() {
     order = ["player", "message", "requests"];
   } else if (view.status === "error") {
     parts.message = <Message title="Can't reach the station" body="The schedule didn't load. Check your connection." action={{ label: "Try again", run: () => void retry() }} />;
-    parts.player = <PlayerStage><IdleFrame /></PlayerStage>;
-    order = ["player", "message", "requests"];
+    order = stacked ? ["message", "requests"] : ["player", "message", "requests"]; // Side reserves the empty frame; Stacked keeps the recovery button above the fold
+    parts.player = <PlayerStage><IdleFrame text="No signal" /></PlayerStage>;
   } else if (!view.playing.current) {
     parts.message = <Message title="Off air" body="Nothing is in the library yet. Check back soon." action={{ label: "Check again", run: () => void retry() }} />;
-    parts.player = <PlayerStage><IdleFrame /></PlayerStage>;
-    order = ["player", "message", "requests"];
+    order = stacked ? ["message", "requests"] : ["player", "message", "requests"];
+    parts.player = <PlayerStage><IdleFrame text="Off air" /></PlayerStage>;
   } else {
     parts.player = (
       <PlayerStage>
@@ -190,7 +191,6 @@ export function App() {
   }
   const body = order.map((key) => <Fragment key={key}>{parts[key]}</Fragment>);
 
-  const live = view.status === "ready" && !!view.playing.current;
   const washStyle = { "--wash-hot": wash.hot, "--wash-mid": wash.mid, "--wash-deep": wash.deep } as React.CSSProperties;
   return (
     <div className={`shell${drawerOpen && !stacked ? " drawer-open" : ""}`} style={washStyle}>

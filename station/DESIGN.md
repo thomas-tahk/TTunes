@@ -105,7 +105,7 @@ Fonts load from Google Fonts with `display=swap`. `.song-indicator .clock` and `
 ## Components
 
 - **Header**: wordmark, LIVE pill (static dot; The Set keeps its lamp glow), Settings button (gear-only below 480px) that opens an in-flow panel with Look, Layout and Panel segmented choices.
-- **Player stage**: bezel, frame and the YouTube host. After Play, the song indicator appears under it: the real player state marker (On air / Paused / Buffering / Between songs / Waiting), a progress bar and a clock.
+- **Player stage**: bezel, frame and the YouTube host. After Play, the song indicator appears under it: the real player state marker (On air / Paused / Buffering / Between songs / Waiting), a progress bar and a clock. Before Play, and in loading, error and off-air, the same band is never empty: "Press Play to tune in" / "Tuning in" / "No signal" / "Off air". Loading shows the frame everywhere; error and off-air only on Side (Stacked keeps the recovery button above the fold).
 - **Play**: one large round button, hidden once pressed.
 - **Titles**: a "Now playing" label above the h1.
 - **Up next**: a label, then the next title with a left rule.
@@ -113,7 +113,7 @@ Fonts load from Google Fonts with `display=swap`. `.song-indicator .clock` and `
 - **Buttons**: a 3px transparent border on every `.btn` keeps size constant. Disabled = dashed outline, soft ink, not-allowed cursor (enabled ghosts are solid), so waiting reads differently from available.
 - **Request feed rows**: the name wraps (never an ellipsis) and the status chip sits under it at every width.
 - **Hint bubble**: "Got a song? Request it here." with a 44px close button.
-- **Messages**: Tuning in / Can't reach the station / Off air, using the display h1, body text and an optional action.
+- **Messages**: Finding out what's on air. (loading; "Tuning in" is the band) / Can't reach the station / Off air, using the display h1, body text and an optional action.
 
 ## Do's and Don'ts
 
