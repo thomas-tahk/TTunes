@@ -82,7 +82,7 @@ Layouts (`html[data-layout]`): **Side** has a two-column desktop with a fixed ri
 | Body | Archivo 500–800 | Barlow Condensed 500, 1.15rem |
 | Dedications | Instrument Serif italic | Instrument Serif italic |
 
-Fonts load from Google Fonts with `display=swap`. `.song-indicator .clock` and `.feed-len` use tabular figures. Disabled buttons are dashed-outline, soft ink, not-allowed cursor (enabled ghosts are solid).
+Fonts load from Google Fonts with `display=swap`. `.song-indicator .clock` and `.feed-len` use tabular figures.
 
 ## Layout
 
@@ -110,6 +110,8 @@ Fonts load from Google Fonts with `display=swap`. `.song-indicator .clock` and `
 - **Titles**: a "Now playing" label above the h1.
 - **Up next**: a label, then the next title with a left rule.
 - **Request bar/drawer**: the tab or bar label is "Request a song"; the heading is "Queue & requests". Tabs for the owner are Requests / Add song / Owner tools. Requests contains the mode segmented control (owner only), the request box, and the feed (avatar thumbnail, name, title and duration, dedication, status chip).
+- **Buttons**: a 3px transparent border on every `.btn` keeps size constant. Disabled = dashed outline, soft ink, not-allowed cursor (enabled ghosts are solid), so waiting reads differently from available.
+- **Request feed rows**: the name wraps (never an ellipsis) and the status chip sits under it at every width.
 - **Hint bubble**: "Got a song? Request it here." with a 44px close button.
 - **Messages**: Tuning in / Can't reach the station / Off air, using the display h1, body text and an optional action.
 

@@ -110,5 +110,5 @@ html[data-look="afterglow"][data-panel="frosted"] .shell { --accent-on-wash: #ff
 html[data-look="afterglow"][data-panel="cream"] .shell { --accent-on-wash: #F3E6D2; }
 html[data-look="afterglow"][data-panel="yellow"] .shell { --accent-on-wash: #FFE600; }
 
-/* Disabled buttons read as waiting: dashed outline, no fill, drawer's soft ink (an enabled ghost is solid). Specificity beats the per-panel .btn.ghost rules. */
-html[data-look="afterglow"][data-panel] .drawer .btn.btn:disabled, html[data-look="afterglow"][data-panel] .drawer .btn.btn[aria-disabled="true"] { opacity: 1; background: transparent; color: var(--ink-soft); border: 3px dashed currentColor; box-shadow: none; cursor: not-allowed; }
+/* Disabled buttons read as waiting: dashed outline, no fill, drawer's soft ink (an enabled ghost is solid). The [data-panel] attribute gives it the same specificity as the per-panel .btn.ghost rules above, so it must stay AFTER them in this file. */
+html[data-look="afterglow"][data-panel] .drawer .btn:disabled, html[data-look="afterglow"][data-panel] .drawer .btn[aria-disabled="true"] { opacity: 1; background: transparent; color: var(--ink-soft); border: 3px dashed currentColor; box-shadow: none; cursor: not-allowed; }

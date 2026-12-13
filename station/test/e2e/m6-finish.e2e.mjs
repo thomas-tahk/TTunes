@@ -1,8 +1,8 @@
-// Done check for M6 package F (same harness as test/e2e/settings.e2e.mjs): per-panel accent stripe, plate size, no pulsing dot, 13px chips, disabled buttons that read as waiting.
-// Run from station/ with a FRESH local database:
+// Done check for M6 package F: per-panel accent stripe, side-desk title plate, static LIVE dot, 13px chips, dashed disabled buttons (owner Queue view),
+// long-name feed rows in both looks at 1280, 600 and 390. Run from station/ with a FRESH local database:
 //   docker compose exec -T db createdb -U ttunes <name>
-//   DATABASE_URL=postgres://ttunes:ttunes@localhost:55432/<name> node test/e2e/settings.e2e.mjs
-// Optional: SHOTS_DIR=<dir/> writes the panel, menu and Stacked screenshots. The YouTube Data API is never called (stub key, dead URL).
+//   DATABASE_URL=postgres://ttunes:ttunes@localhost:55432/<name> npm run e2e:m6-finish   (or node test/e2e/m6-finish.e2e.mjs)
+// Optional: SHOTS_DIR=<dir/> writes the screenshots. The YouTube Data API is never called (stub key, dead URL). Same harness as settings.e2e.mjs.
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { SignJWT } from "jose";
@@ -87,10 +87,17 @@ const measure = (page, sel) => page.evaluate((selector) => {
 const ghostCheck = async (page, who) => {
   const all = await measure(page, ".drawer .btn, .drawer .link-btn, .drawer-close");
   check(all.length > 0 && all.every((b) => b.vsBg >= 4.5), `${who}: G5 all ${all.length} buttons >=4.5:1 (min ${Math.min(...all.map((b) => b.vsBg)).toFixed(2)})`);
-  const look = (sel) => page.locator(sel).first().evaluate((el) => { const c = getComputedStyle(el); return { border: c.borderTopStyle, shadow: c.boxShadow, cursor: c.cursor, op: c.opacity }; });
-  const off = await look(".drawer .btn.ghost:disabled");
-  const on = await look(".drawer .btn.ghost:not(:disabled)");
-  check(off.border === "dashed" && on.border !== "dashed" && off.cursor === "not-allowed" && off.op === "1", `${who}: disabled ghost is dashed+not-allowed (${off.border}), enabled ghost is not (${on.border}, ${on.shadow.slice(0, 24)})`);
+  const look = (sel) => page.locator(sel).first().evaluate((el) => {
+    const c = getComputedStyle(el);
+    const probe = document.createElement("i"); probe.style.color = "var(--ink-soft)"; el.closest(".drawer").append(probe);
+    const soft = getComputedStyle(probe).color; probe.remove();
+    return { border: c.borderTopStyle, shadow: c.boxShadow, color: c.color, soft, cursor: c.cursor, op: c.opacity, width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height };
+  });
+  const off = await look(".drawer .btn.ghost:disabled:visible");
+  const on = await look(".drawer .btn.ghost:not(:disabled):visible");
+  check(off.border === "dashed" && on.border !== "dashed" && off.cursor === "not-allowed" && off.op === "1", `${who}: disabled ghost is dashed+not-allowed (${off.border}), enabled ghost is not (${on.border})`);
+  check(off.shadow === "none" && off.color === off.soft, `${who}: disabled ghost has no inset ring and uses the drawer soft ink (shadow ${off.shadow.slice(0, 20)}, ${off.color} vs ${off.soft})`);
+  check(Math.abs(off.width - on.width) < 0.5 && Math.abs(off.height - on.height) < 0.5, `${who}: disabled and enabled buttons are the same size (${off.width}x${off.height} vs ${on.width}x${on.height})`);
 };
 const shot = (page, name) => SHOT_DIR && page.screenshot({ path: `${SHOT_DIR}${name}.png` });
 
@@ -148,6 +155,19 @@ for (const [name, viewport] of [["desk", { width: 1280, height: 800 }], ["phone"
   await ownerSet.waitForTimeout(300);
   await ghostCheck(ownerSet, `owner The Set ${name}`);
   await ownerSet.context().close();
+}
+
+// ================= Long names: inside the row, chip below the name, both looks, three widths =================
+for (const look of ["afterglow", "theset"]) for (const w of [1280, 600, 390]) {
+  const page = await openPage({ width: w, height: 844 }, { saved: { "ttunes.look": look, "ttunes.layout": "side" } });
+  await openDrawer(page);
+  await page.waitForTimeout(300);
+  const name = page.locator(".feed-name", { hasText: "Jonathan" });
+  await name.scrollIntoViewIfNeeded();
+  const g = await name.evaluate((el) => { const r = el.getBoundingClientRect(); const row = el.closest(".feed-row").getBoundingClientRect(); const chip = el.closest(".feed-row").querySelector(".chip").getBoundingClientRect(); return { inside: r.right <= row.right + 1, chipBelow: chip.top >= r.bottom - 1, noH: document.documentElement.scrollWidth <= innerWidth }; });
+  check(g.inside && g.chipBelow && g.noH, `${look} @${w}: long name inside its row, chip below it, no horizontal scroll`);
+  await shot(page, `longname-${look}-${w}`);
+  await page.context().close();
 }
 
 check(errors.length === 0, `no console errors (${errors.join(" | ").slice(0, 300)})`);

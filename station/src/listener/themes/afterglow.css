@@ -94,7 +94,7 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
 /* drawer content: flat, ruled rows instead of boxes */
 .drawer .btn { background: var(--ink); color: var(--drawer-bg); border-radius: 0; font-size: 1.05rem; }
 .drawer .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
-.btn.small { min-height: 48px; min-width: 96px; padding: 0 18px; font-size: 1rem; }
+.btn.small { min-height: 48px; min-width: 96px; padding: 0 15px; font-size: 1rem; }
 .requests { display: flex; flex-direction: column; gap: 30px; }
 .drawer label { display: block; margin: 14px 0 8px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .drawer input, .drawer textarea { width: 100%; min-height: 48px; padding: 10px 0; border: 0; border-bottom: 4px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font-size: 1.1rem; font-weight: 600; resize: vertical; }
@@ -134,11 +134,7 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
 
 .feed-row { padding: 12px 0; border-bottom: 1px solid var(--rule); }
 .feed-row img { border-radius: 50%; }
-.feed-name { font-weight: 800; overflow-wrap: break-word; }
-@media (min-width: 1000px) {
-  .feed-row { grid-template-columns: 52px minmax(0, 1fr); }
-  .feed-row .chip { grid-column: 2; justify-self: start; } /* chip drops under the name at every width, so a long name takes the full column and breaks on words, not beside the chip */
-}
+.feed-name { font-weight: 800; }
 .feed-len { font-variant-numeric: tabular-nums; }
 .feed-dedication { margin-top: 4px !important; font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: 1.15rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 
