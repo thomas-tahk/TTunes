@@ -161,7 +161,7 @@ footer { margin-top: 22px; min-height: 44px; }
 
 /* =====================================================================================================
    Side layout: player + now playing on top, Play above the title, up next under; requests in a drawer on the right.
-   On a phone it is one column in DOM order (player, Play, request bar, drawer, tip, titles, up next), so Tab follows the picture.
+   On a phone it is one column in DOM order (player, Play, titles, request bar, drawer, tip, up next), so Tab follows the picture.
    ===================================================================================================== */
 html[data-layout="side"] {
   --drawer-w: 520px;
@@ -174,7 +174,7 @@ html[data-layout="side"] {
   .play { grid-column: 2; grid-row: 1; justify-self: start; }
   .titles { grid-column: 2; grid-row: 2; }
   .up-next { grid-column: 1 / -1; grid-row: 3; }
-  .message { grid-column: 1 / -1; }
+  .message { grid-column: 2; grid-row: 2; align-self: start; margin: 0; padding: 0; }
 
   /* the request bar: a tab on the right edge; the tip floats right above it and points down at it */
   .drawer-tab { position: fixed; z-index: 30; right: 0; top: 50%; transform: translateY(-50%); height: 220px; min-width: 48px; padding: 0 14px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: var(--tab-r) 0 0 var(--tab-r); cursor: pointer; writing-mode: vertical-rl; }
@@ -193,6 +193,7 @@ html[data-layout="side"] {
     .shell.drawer-open .play { grid-row: 2; }
     .shell.drawer-open .titles { grid-row: 3; }
     .shell.drawer-open .up-next { grid-row: 4; }
+    .shell.drawer-open .message { grid-column: 1; grid-row: 2; }
   }
 
   @media (max-width: 999px) {
