@@ -82,11 +82,11 @@ function IdleFrame({ videoId, text }: { videoId?: string; text?: string }) {
   );
 }
 
-function Message({ title, body, action }: { title: string; body: string; action?: { label: string; run: () => void } }) {
+function Message({ title, body, action }: { title: string; body?: string; action?: { label: string; run: () => void } }) {
   return (
     <section className="message" role={action ? "alert" : "status"}>
       <h1>{title}</h1>
-      <p>{body}</p>
+      {body && <p>{body}</p>}
       {action && (
         <button type="button" className="btn" onClick={action.run}>
           {action.label}
@@ -166,7 +166,7 @@ export function App() {
   const parts: Record<string, React.ReactNode> = { requests: drawer, hint };
   let order: string[];
   if (view.status === "loading") {
-    parts.message = <Message title="Tuning in" body="Finding out what's on air." />;
+    parts.message = <Message title="Finding out what's on air." />;
     parts.player = <PlayerStage><IdleFrame text="Tuning in" /></PlayerStage>;
     order = ["player", "message", "requests"];
   } else if (view.status === "error") {

@@ -108,7 +108,7 @@ try {
     const gate = new Promise((r) => { release = r; });
     await loading.route("**/api/now", async (r) => { await gate; await r.continue(); });
     await loading.goto(BASE);
-    await loading.getByText("Finding out what's on air.").waitFor();
+    await loading.getByRole("heading", { name: "Finding out what's on air." }).waitFor();
     await loading.waitForTimeout(400);
     const lb = await box(loading, ".player-stage");
     check(!!lb && within(lb, readyBox), `${look} ${tag} loading: .player-stage matches ready box (${lb && rounded(lb)} vs ${rounded(readyBox)})`);
