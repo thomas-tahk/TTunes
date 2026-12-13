@@ -3,12 +3,12 @@
 
 /* A. Dark panel tinted by the cover colour, light text. Overrides on top of afterglow.css (look = afterglow). */
 html[data-look="afterglow"][data-panel="dark"] .drawer, html[data-look="afterglow"][data-panel="dark"] .drawer-tab {
-  --drawer-bg: color-mix(in srgb, var(--wash-mid) 58%, #000);
+  --drawer-bg: color-mix(in srgb, var(--wash-hot) 58%, #000);
   --ink: #fff; --ink-soft: #e6dcf0; --rule: rgba(255, 255, 255, 0.28);
   --drawer-edge: color-mix(in srgb, var(--wash-hot) 70%, #fff);
   --focus-on-drawer: #fff; --focus-on-wash: #fff;
 }
-html[data-look="afterglow"][data-panel="dark"] .drawer-tab { background: color-mix(in srgb, var(--wash-mid) 58%, #000); }
+html[data-look="afterglow"][data-panel="dark"] .drawer-tab { background: color-mix(in srgb, var(--wash-hot) 58%, #000); }
 html[data-look="afterglow"][data-panel="dark"] .drawer .btn { background: #fff; color: #1a0630; }
 html[data-look="afterglow"][data-panel="dark"] .drawer .btn.ghost { background: transparent; color: #fff; }
 html[data-look="afterglow"][data-panel="dark"] .mine, html[data-look="afterglow"][data-panel="dark"] .song-card-body { background: rgba(255, 255, 255, 0.14); }
@@ -71,7 +71,7 @@ html[data-look="afterglow"][data-panel="frosted"] .tab.on, html[data-look="after
 html[data-look="afterglow"][data-panel="cream"] .drawer, html[data-look="afterglow"][data-panel="cream"] .drawer-tab {
   --drawer-bg: #f3eadb; --ink: #1d1722; --ink-soft: #564b5c; --rule: rgba(29, 23, 34, 0.22);
   --accent: color-mix(in srgb, var(--wash-deep) 85%, #000);
-  --drawer-edge: var(--wash-mid);
+  --drawer-edge: var(--wash-hot);
   --focus-on-drawer: #1d1722; --focus-on-wash: #1d1722;
 }
 html[data-look="afterglow"][data-panel="cream"] .drawer-tab { background: #f3eadb; }
@@ -83,7 +83,7 @@ html[data-look="afterglow"][data-panel="cream"] .mine, html[data-look="afterglow
 html[data-look="afterglow"][data-panel="cream"] .song-card-body .btn { background: #fff; color: var(--accent); }
 html[data-look="afterglow"][data-panel="cream"] .chip { border-color: var(--accent); color: var(--accent); }
 html[data-look="afterglow"][data-panel="cream"] .mode-open, html[data-look="afterglow"][data-panel="cream"] .status-queued { background: var(--accent); color: #fff; }
-html[data-look="afterglow"][data-panel="cream"] .status-playing { background: var(--wash-mid); border-color: var(--wash-mid); color: #fff; }
+html[data-look="afterglow"][data-panel="cream"] .status-playing { background: var(--wash-hot); border-color: var(--wash-hot); color: #fff; }
 html[data-look="afterglow"][data-panel="cream"] .status-waiting, html[data-look="afterglow"][data-panel="cream"] .mode-approve { background: transparent; color: var(--ink); border-color: var(--ink); }
 html[data-look="afterglow"][data-panel="cream"] .feed-name { color: var(--accent); }
 html[data-look="afterglow"][data-panel="cream"] .tab.on, html[data-look="afterglow"][data-panel="cream"] .seg.on, html[data-look="afterglow"][data-panel="cream"] .waiting-badge { background: var(--accent); color: #fff; }
@@ -98,8 +98,8 @@ html[data-look="afterglow"][data-panel="cream"] .drawer-tab { --focus-on-wash: #
   html[data-layout="side"][data-look="afterglow"][data-panel="black"] .drawer { box-shadow: -30px 0 60px rgba(0, 0, 0, 0.5); }
   html[data-layout="side"][data-look="afterglow"][data-panel="frosted"] .drawer { border-left: 1px solid rgba(255, 255, 255, 0.5); box-shadow: -20px 0 50px rgba(0, 0, 0, 0.25); }
   html[data-layout="side"][data-look="afterglow"][data-panel="frosted"] .drawer-tab { border: 1px solid rgba(255, 255, 255, 0.5); border-right: 0; }
-  html[data-layout="side"][data-look="afterglow"][data-panel="cream"] .drawer { box-shadow: -30px 0 60px rgba(0, 0, 0, 0.35); border-left: 8px solid var(--wash-mid); }
-  html[data-layout="side"][data-look="afterglow"][data-panel="cream"] .drawer-tab { border-left: 8px solid var(--wash-mid); }
+  html[data-layout="side"][data-look="afterglow"][data-panel="cream"] .drawer { box-shadow: -30px 0 60px rgba(0, 0, 0, 0.35); border-left: 8px solid var(--wash-hot); }
+  html[data-layout="side"][data-look="afterglow"][data-panel="cream"] .drawer-tab { border-left: 8px solid var(--wash-hot); }
 }
 
 /* The accent stripe, notice bar and up-next bar on the page follow the chosen panel (yellow only when Yellow is picked).

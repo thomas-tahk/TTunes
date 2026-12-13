@@ -6,8 +6,8 @@ looks:
     colors:
       wash-hot: "#C93C00"   # fallback; set per song from the thumbnail (wash.ts), AA vs white
       wash-mid: "#C2185B"
-      wash-deep: "#3D0B5C"
-      page: "#3D0B5C"
+      wash-deep: "#3D0B5C"   # fallback only
+      page: "#3D0B5C"        # fallback only; the page follows the per-song deep (see the wash note below)
       on-wash: "#FFFFFF"
       panel-yellow: "#FFE600"
       ink: "#1A0630"
@@ -22,7 +22,7 @@ looks:
       label: { size: 0.8rem, weight: 800, tracking: 0.1em, case: upper }
     rounded: { bezel: 0, frame: 0, tab: 10px, buttons: pill, on-air: 3px }
     components:
-      play: 112px white disc (96px under 1000px), wash-mid triangle
+      play: 112px white disc (96px under 1000px), wash-hot triangle
       buttons: white pills on the wash; flat ink blocks in the drawer
       inputs: underline only, 4px ink rule, radius 0
       panel: Dark tinted (default) | Neutral black | Frosted | Cream | Yellow
@@ -69,6 +69,7 @@ Layouts (`html[data-layout]`): **Side** has a two-column desktop with a fixed ri
 ## Colors
 
 - Afterglow text on the wash is always white. `wash.ts` darkens extracted colours until white reaches 4.6:1. The drawer palette is per panel; the panel variables are scoped to `.drawer` and `.drawer-tab`; `--accent-on-wash` (the stripe, notice and up-next bar on the page) lives on `.shell` per panel.
+- Afterglow wash, per song (wash.ts): `hot` is the cover colour (yellows 70-120 degrees turn burnt orange, yellow-greens 120-135 turn green, so nothing lands on olive); `mid` is its hue moved about 75 degrees toward magenta (greens go toward blue), and both are darkened to AA, `mid` holding chroma 0.16 (or the most the screen allows) at its final lightness. `deep` keeps the cover hue at the darkest OKLCH lightness in 0.26-0.34 that reaches chroma 0.08 (up to 0.12); cyan and teal hues cannot get that much chroma in sRGB, so they land near 0.05 at L 0.34. The html background and the 24px frame wear `deep`, so there is no fixed purple except as the fallback. Gradients interpolate in OKLCH.
 - The Set: white or gold on red and dark; dark brown ink on brass and paper. Status uses `--ok` #0B5D2A and `--bad` #A8001E in both looks.
 - No pastel or low-contrast surfaces (owner taste). The yellow panel exists but is not the default.
 

@@ -26,18 +26,21 @@ html[data-look="afterglow"] {
   --font-display: "Anton", Impact, "Arial Narrow Bold", "Helvetica Neue Condensed Bold", sans-serif;
   --font-body: "Archivo", "Avenir Next", system-ui, sans-serif;
 
-& { background: #3D0B5C; }
+& { background: var(--wash-deep); transition: --wash-hot 1.4s ease, --wash-mid 1.4s ease, --wash-deep 1.4s ease; }
 body { font-family: var(--font-body); color: var(--on-wash); }
 
 /* ---------- page ---------- */
 .shell {
-  background: radial-gradient(120% 90% at 85% 10%, var(--wash-hot) 0, var(--wash-mid) 45%, var(--wash-deep) 100%);
-  transition: --wash-hot 1.4s ease, --wash-mid 1.4s ease, --wash-deep 1.4s ease;
+  background: radial-gradient(in oklch 120% 90% at 85% 10%, var(--wash-hot) 0, var(--wash-mid) 45%, var(--wash-deep) 100%);
+}
+@media (max-width: 999px) {
+  /* the song's colour owns a narrow page: a bigger hot disc, centred higher */
+  .shell { background: radial-gradient(in oklch 170% 120% at 70% 14%, var(--wash-hot) 0, var(--wash-hot) 30%, var(--wash-mid) 70%, var(--wash-deep) 100%); }
 }
 header { font-size: 1.05rem; font-weight: 600; }
 .wordmark { font-family: var(--font-display); font-size: 1.7rem; letter-spacing: 0.01em; }
 .on-air { border-radius: 3px; background: #fff; color: var(--wash-deep); font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; }
-.on-air i { background: var(--wash-mid); }
+.on-air i { background: var(--wash-hot); }
 .signin, .owner-badge { font-weight: 800; color: var(--on-wash); }
 .owner-badge { background: var(--drawer-bg); color: var(--ink); border-radius: 3px; }
 .signin:focus-visible, .btn:focus-visible, .drawer-tab:focus-visible, .settings-btn:focus-visible { outline: 3px solid var(--focus-on-wash); outline-offset: 3px; }
@@ -64,7 +67,7 @@ h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
 .btn { border-radius: 999px; background: #fff; color: var(--wash-deep); font-weight: 800; font-size: 1.1rem; cursor: pointer; }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 1; background: transparent; color: #fff; border: 3px dashed currentColor; box-shadow: none; cursor: not-allowed; }
 .play { border-radius: 50%; font-size: 0; }
-.play-icon { margin-left: 8px; border-style: solid; border-width: 19px 0 19px 30px; border-color: transparent transparent transparent var(--wash-mid); }
+.play-icon { margin-left: 8px; border-style: solid; border-width: 19px 0 19px 30px; border-color: transparent transparent transparent var(--wash-hot); }
 .up-next { border-color: #fff; font-size: 1.2rem; line-height: 1.3; }
 .up-next b { border-left-color: var(--accent-on-wash, var(--drawer-bg)); font-weight: 800; }
 
@@ -142,7 +145,7 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
 .mode-open, .status-queued { background: var(--ink); color: var(--drawer-bg); }
 .mode-approve, .status-waiting { background: #fff; color: var(--ink); }
 .mode-off { background: transparent; color: var(--bad); border-color: var(--bad); }
-.status-playing { background: var(--wash-mid); border-color: var(--wash-mid); color: #fff; }
+.status-playing { background: var(--wash-hot); border-color: var(--wash-hot); color: #fff; }
 .status-played, .status-expired { background: transparent; color: var(--ink-soft); border-color: var(--ink-soft); }
 .chip.in-library { background: transparent; }
 .waiting-badge { background: var(--ink); color: var(--drawer-bg); min-width: 28px; text-align: center; font-size: 0.9rem; }
@@ -175,6 +178,6 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
 }
 @media (prefers-reduced-motion: reduce) {
   .on-air i { animation: none !important; }
-  .shell { transition: none; }
+  & { transition: none; }
 }
 }
