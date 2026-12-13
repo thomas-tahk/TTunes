@@ -51,14 +51,14 @@ export function oklchToRgb(c: Lch): Rgb {
 
 const CHROMA_FLOOR = 0.1;
 const MIN_CHROMA = 0.06; // below this the picture is effectively grey
-/** Yellow turns olive when darkened, so it is rotated to burnt orange first. */
-const warm = (h: number) => (h >= 70 && h <= 115 ? 55 : h);
+/** Yellow turns olive when darkened, so it is rotated to burnt orange first; yellow-green goes on to a clean green. */
+const warm = (h: number) => (h >= 70 && h <= 120 ? 55 : h > 120 && h < 135 ? 140 : h);
 
-/** Holds hue, steps lightness down 0.02 at a time until white text reaches AA, keeping chroma at 0.10 or more. */
-export function darkenForWhiteText(rgb: Rgb): Rgb {
+/** Holds hue, steps lightness down 0.02 at a time until white text reaches AA, keeping chroma at `minChroma` or more (as far as the screen allows at each step). */
+export function darkenForWhiteText(rgb: Rgb, minChroma = CHROMA_FLOOR): Rgb {
   const { L, C, h } = rgbToOklch(rgb);
   const hue = warm(h);
-  const chroma = Math.max(C, CHROMA_FLOOR);
+  const chroma = Math.max(C, minChroma);
   let out = rgb;
   for (let l = Math.min(L, 0.9); l > 0; l -= 0.02) {
     out = oklchToRgb({ L: l, C: chroma, h: hue });
@@ -130,7 +130,7 @@ export function washFromPixels(pixels: ArrayLike<number>): Wash | null {
   const f = first && rgbToOklch(first);
   if (!first || !f || f.C < MIN_CHROMA) return null;
   const h = warm(f.h);
-  const mid = darkenForWhiteText(oklchToRgb({ L: f.L, C: Math.max(f.C, MID_CHROMA), h: midHue(h) }));
+  const mid = darkenForWhiteText(oklchToRgb({ L: f.L, C: f.C, h: midHue(h) }), MID_CHROMA);
   // Deep is far darker than AA needs; darkenForWhiteText would re-raise its chroma, so it is built directly.
   return { hot: toHex(darkenForWhiteText(first)), mid: toHex(mid), deep: toHex(deepColour(h, f.C)) };
 }

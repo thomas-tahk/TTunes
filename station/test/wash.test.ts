@@ -43,7 +43,7 @@ describe("wash", () => {
     expect(washFromPixels(solid(rgbOf("#7A7060")))).toBeNull();
   });
 
-  it.each([["yellow", "#F2D21B"], ["orange", "#F08A00"], ["red", "#DC1E28"], ["teal", "#0096A0"], ["blue", "#2050E0"], ["green", "#1EC83C"], ["lime", "#A0E020"], ["forest", "#1E7A32"]])("%s: hot to mid stays saturated and never crosses olive", (_n, hex) => {
+  it.each([["yellow", "#F2D21B"], ["orange", "#F08A00"], ["red", "#DC1E28"], ["teal", "#0096A0"], ["blue", "#2050E0"], ["green", "#1EC83C"], ["lime", "#A0E020"], ["forest", "#1E7A32"], ["yellow-green", "#A0B000"], ["olive-drab", "#6B8E23"], ["chartreuse", "#8DB600"]])("%s: hot to mid to deep stays saturated and never crosses olive", (_n, hex) => {
     const wash = washFromPixels(solid(rgbOf(hex)))!;
     const a = rgbToOklch(rgbOf(wash.hot));
     const b = rgbToOklch(rgbOf(wash.mid));
@@ -51,10 +51,16 @@ describe("wash", () => {
     expect(b.C).toBeGreaterThanOrEqual(0.08);
     const dh = ((b.h - a.h + 540) % 360) - 180;
     expect(Math.abs(dh)).toBeLessThanOrEqual(120);
+    const d = rgbToOklch(rgbOf(wash.deep));
+    const dd = ((d.h - b.h + 540) % 360) - 180;
     for (let t = 0; t <= 1; t += 0.1) {
-      const h = (a.h + dh * t + 360) % 360;
-      expect(h < 90 || h > 120, `t=${t} hue ${h}`).toBe(true);
+      for (const h of [(a.h + dh * t + 360) % 360, (b.h + dd * t + 360) % 360]) expect(h < 90 || h > 120, `t=${t} hue ${h}`).toBe(true);
     }
+  });
+
+  it("mid keeps chroma 0.15+ even when the cover is light (yellow)", () => {
+    const mid = rgbToOklch(rgbOf(washFromPixels(solid(rgbOf("#F2D21B")))!.mid));
+    expect(mid.C).toBeGreaterThanOrEqual(0.15);
   });
 
   it("deep keeps a visible tint (C >= 0.05, L <= 0.34) at every hue", () => {
