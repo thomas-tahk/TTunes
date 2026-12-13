@@ -69,6 +69,19 @@ function useHintDismissed(drawerOpen: boolean): [boolean, () => void] {
   return [gone, dismiss];
 }
 
+function IdleFrame({ videoId }: { videoId?: string }) {
+  return (
+    <>
+      <div className="player-frame idle">
+        <div className="player-host">{videoId && <img className="idle-art" src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`} alt="" />}</div>
+      </div>
+      <p className="song-indicator idle">
+        <span>{videoId ? "Press Play to tune in" : "\u00a0"}</span>
+      </p>
+    </>
+  );
+}
+
 function Message({ title, body, action }: { title: string; body: string; action?: { label: string; run: () => void } }) {
   return (
     <section className="message" role={action ? "alert" : "status"}>
@@ -154,7 +167,8 @@ export function App() {
   let order: string[];
   if (view.status === "loading") {
     parts.message = <Message title="Tuning in" body="Finding out what's on air." />;
-    order = ["message", "requests"];
+    parts.player = <PlayerStage><IdleFrame /></PlayerStage>;
+    order = ["player", "message", "requests"];
   } else if (view.status === "error") {
     parts.message = <Message title="Can't reach the station" body="The schedule didn't load. Check your connection." action={{ label: "Try again", run: () => void retry() }} />;
     order = ["message", "requests"];
@@ -164,24 +178,29 @@ export function App() {
   } else {
     parts.player = (
       <PlayerStage>
-        {started ? <Player playing={view.playing} serverTime={serverTime} onPausedChange={setPaused} /> : <><div className="player-frame idle"><div className="player-host" /></div><div className="song-indicator" aria-hidden="true" /></>}
+        {started ? <Player playing={view.playing} serverTime={serverTime} onPausedChange={setPaused} /> : <IdleFrame videoId={view.playing.current.videoId} />}
       </PlayerStage>
     );
     parts.title = <Title playing={view.playing} />;
     parts.upnext = <UpNext playing={view.playing} requestsOpen={boxMode !== "off"} />;
     parts.play = playButton;
-    order = stacked ? ["player", "play", "title", "upnext", "hint", "requests"] : ["player", "play", "requests", "hint", "title", "upnext"];
+    order = stacked ? ["player", "play", "title", "upnext", "hint", "requests"] : ["player", "play", "title", "requests", "hint", "upnext"];
   }
   const body = order.map((key) => <Fragment key={key}>{parts[key]}</Fragment>);
 
+  const live = view.status === "ready" && !!view.playing.current;
   const washStyle = { "--wash-hot": wash.hot, "--wash-mid": wash.mid, "--wash-deep": wash.deep } as React.CSSProperties;
   return (
     <div className={`shell${drawerOpen && !stacked ? " drawer-open" : ""}`} style={washStyle}>
       <header>
         <span className="wordmark">TTunes</span>
-        <span className="on-air">
-          <i aria-hidden="true" /> Live
-        </span>
+        {live ? (
+          <span className="on-air">
+            <i aria-hidden="true" /> Live
+          </span>
+        ) : (
+          <span className="on-air off">Off air</span>
+        )}
         {owner && <SignInLink owner />}
         <SettingsMenu layout={layout} onLayout={setLayout} />
       </header>

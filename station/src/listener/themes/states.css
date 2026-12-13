@@ -1,0 +1,7 @@
+/* Before Play and the honest states: what is on air, and when nothing is. */
+.idle-art { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(0.7); }
+.song-indicator.idle { margin-bottom: 0; }
+.song-indicator.idle span { font-weight: 800; letter-spacing: 0.04em; }
+html[data-look="afterglow"] .on-air.off { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+html[data-look="theset"] .on-air.off { color: #d9c9a0; }
+html[data-look="afterglow"] .message h1 { font-size: clamp(2.6rem, 6vw, 4.5rem); }
