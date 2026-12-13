@@ -71,7 +71,7 @@ const g5Band = async (page, label) => {
 const box = (page, sel) => page.locator(sel).first().boundingBox();
 const within = (a, b) => ["x", "y", "width", "height"].every((k) => Math.abs(a[k] - b[k]) <= 2);
 const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-const SIZES = { 320: [320, 568], 390: [390, 844], 1280: [1280, 800] };
+const SIZES = { 320: [320, 568], 375: [375, 667], 390: [390, 844], 1280: [1280, 800] };
 const rounded = (b) => [b.x, b.y, b.width, b.height].map(Math.round).join(",");
 
 try {
@@ -182,7 +182,20 @@ try {
         });
         check(ratioOf(c.fill, c.shell) >= 3 && ratioOf(c.ink, c.fill) >= 4.5, `${label}: button vs shell ${ratioOf(c.fill, c.shell).toFixed(2)}, label ${ratioOf(c.ink, c.fill).toFixed(2)}`);
       }
+      if (look === "afterglow") {
+        const fs = await pg.evaluate(() => [".message h1", ".drawer-head h2", ".drawer section h2"].map((q) => [...document.querySelectorAll(q)].reduce((m, e) => (e.offsetParent ? Math.max(m, parseFloat(getComputedStyle(e).fontSize)) : m), 0)));
+        check(fs[0] >= 1.2 * Math.max(fs[1], fs[2]), `${label}: headline ${fs[0]}px leads panel headings ${fs[1]}/${fs[2]}px`);
+      }
       await shot(pg, `${name}-${look}-${layout}-${w}`);
+      if (layout === "side" && w === "1280") {
+        await pg.locator(".drawer-tab").click();
+        await pg.locator(".drawer").waitFor();
+        await pg.waitForTimeout(500);
+        await g2(pg, `${label} drawer open`);
+        const cols = await pg.locator("main").evaluate((m) => getComputedStyle(m).gridTemplateColumns.split(" ").length);
+        check(cols === 1, `${label} drawer open: main has one column (${cols})`);
+        await shot(pg, `${name}-${look}-${layout}-${w}-drawer`);
+      }
       await pg.context().close();
     }
   }

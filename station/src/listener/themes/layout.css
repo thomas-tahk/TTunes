@@ -193,6 +193,7 @@ html[data-layout="side"] {
     .shell.drawer-open .play { grid-row: 2; }
     .shell.drawer-open .titles { grid-row: 3; }
     .shell.drawer-open .up-next { grid-row: 4; }
+    .shell.drawer-open .message { grid-column: 1; grid-row: 2; }
   }
 
   @media (max-width: 999px) {

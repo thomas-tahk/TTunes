@@ -9,3 +9,6 @@ html[data-look="afterglow"] .message h1 { font-size: clamp(2.2rem, 4vw, 3rem); }
 main:has(> .message) .player-stage { align-self: start; } /* no up-next row: keep the frame its ready-state height */
 html[data-look="theset"] .message h1 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.75rem); }
 html[data-look="theset"] main .message .btn { background: var(--brass); color: #1b0c06; border-color: var(--brass-dark); }
+/* Afterglow: the state headline stays the one focal point; the panel headings step down while it shows */
+html[data-look="afterglow"]:has(main > .message) .drawer-head h2 { font-size: 1.75rem; }
+html[data-look="afterglow"]:has(main > .message) .drawer section h2 { font-size: 1.35rem; }
