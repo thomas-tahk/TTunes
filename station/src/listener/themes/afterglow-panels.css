@@ -110,6 +110,5 @@ html[data-look="afterglow"][data-panel="frosted"] .shell { --accent-on-wash: #ff
 html[data-look="afterglow"][data-panel="cream"] .shell { --accent-on-wash: #F3E6D2; }
 html[data-look="afterglow"][data-panel="yellow"] .shell { --accent-on-wash: #FFE600; }
 
-/* Disabled buttons read as waiting: outlined, no fill, drawer's soft ink. Must follow the per-panel .btn fills above. */
-html[data-look="afterglow"] .drawer .btn:disabled, html[data-look="afterglow"] .drawer .btn[aria-disabled="true"] { opacity: 1; background: transparent; color: var(--ink-soft); box-shadow: inset 0 0 0 3px currentColor; cursor: not-allowed; }
-html[data-look="afterglow"] .drawer .song-card-body .btn:disabled, html[data-look="afterglow"] .drawer .song-card-body .btn[aria-disabled="true"] { color: #e9dcf5; }
+/* Disabled buttons read as waiting: dashed outline, no fill, drawer's soft ink (an enabled ghost is solid). Specificity beats the per-panel .btn.ghost rules. */
+html[data-look="afterglow"][data-panel] .drawer .btn.btn:disabled, html[data-look="afterglow"][data-panel] .drawer .btn.btn[aria-disabled="true"] { opacity: 1; background: transparent; color: var(--ink-soft); border: 3px dashed currentColor; box-shadow: none; cursor: not-allowed; }

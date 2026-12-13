@@ -68,7 +68,7 @@ Layouts (`html[data-layout]`): **Side** has a two-column desktop with a fixed ri
 
 ## Colors
 
-- Afterglow text on the wash is always white. `wash.ts` darkens extracted colours until white reaches 4.6:1. The drawer palette is per panel; the panel variables are scoped to `.drawer` and `.drawer-tab`.
+- Afterglow text on the wash is always white. `wash.ts` darkens extracted colours until white reaches 4.6:1. The drawer palette is per panel; the panel variables are scoped to `.drawer` and `.drawer-tab`; `--accent-on-wash` (the stripe, notice and up-next bar on the page) lives on `.shell` per panel.
 - The Set: white or gold on red and dark; dark brown ink on brass and paper. Status uses `--ok` #0B5D2A and `--bad` #A8001E in both looks.
 - No pastel or low-contrast surfaces (owner taste). The yellow panel exists but is not the default.
 
@@ -82,7 +82,7 @@ Layouts (`html[data-layout]`): **Side** has a two-column desktop with a fixed ri
 | Body | Archivo 500–800 | Barlow Condensed 500, 1.15rem |
 | Dedications | Instrument Serif italic | Instrument Serif italic |
 
-Fonts load from Google Fonts with `display=swap`. Only `.song-indicator .clock` uses tabular figures.
+Fonts load from Google Fonts with `display=swap`. `.song-indicator .clock` and `.feed-len` use tabular figures. Disabled buttons are dashed-outline, soft ink, not-allowed cursor (enabled ghosts are solid).
 
 ## Layout
 
@@ -104,7 +104,7 @@ Fonts load from Google Fonts with `display=swap`. Only `.song-indicator .clock` 
 
 ## Components
 
-- **Header**: wordmark, LIVE pill (dot animates; frozen under reduced motion), Settings button (gear-only below 480px) that opens an in-flow panel with Look, Layout and Panel segmented choices.
+- **Header**: wordmark, LIVE pill (static dot; The Set keeps its lamp glow), Settings button (gear-only below 480px) that opens an in-flow panel with Look, Layout and Panel segmented choices.
 - **Player stage**: bezel, frame and the YouTube host. After Play, the song indicator appears under it: the real player state marker (On air / Paused / Buffering / Between songs / Waiting), a progress bar and a clock.
 - **Play**: one large round button, hidden once pressed.
 - **Titles**: a "Now playing" label above the h1.

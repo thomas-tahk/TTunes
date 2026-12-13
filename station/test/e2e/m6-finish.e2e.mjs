@@ -1,4 +1,4 @@
-// Done check for M6 package F: per-panel accent stripe, plate size, no pulsing dot, 13px chips, disabled buttons that read as waiting.
+// Done check for M6 package F (same harness as test/e2e/settings.e2e.mjs): per-panel accent stripe, plate size, no pulsing dot, 13px chips, disabled buttons that read as waiting.
 // Run from station/ with a FRESH local database:
 //   docker compose exec -T db createdb -U ttunes <name>
 //   DATABASE_URL=postgres://ttunes:ttunes@localhost:55432/<name> node test/e2e/settings.e2e.mjs
@@ -30,11 +30,14 @@ const db = new pg.Pool({ connectionString: DB_URL });
 await db.query("truncate queue, station_state, play_history, activity_log, songs, requests, request_attempts cascade");
 await db.query("update settings set value = 'approve' where key = 'request_mode'");
 await db.query("insert into songs (video_id, title, duration_sec) values ('seedSong001','Sunrise',300),('seedSong002','Golden Hour',300)");
+await db.query("insert into queue (video_id) values ('seedSong001'), ('seedSong002')");
 await db.query(`insert into requests (video_id, title, duration_sec, name, dedication, status, listener_id, queued_at) values
   ('seedSong001','Sunrise',300,'night shift','to stay awake','waiting','l1',null),
   ('seedSong002','Golden Hour',300,'3rd floor','for the coffee machine fixer','queued','l2',now()),
   ('seedSong003','Played One',200,'Olga','','played','l3',now()),
-  ('seedSong004','Expired One',200,'Ivan','','expired','l4',now())`);
+  ('seedSong004','Expired One',200,'Ivan','','expired','l4',now()),
+  ('seedSong005','Second In Line',200,'Mira','','queued','l5',now() + interval '1 second'),
+  ('seedSong006','A Very Long Title For Long Evenings Of Waiting Around For The Request Queue To Reach Us At Last Now',200,'Jonathan Featherstonehaugh-Smythe','','waiting','l6',null)`);
 const server = await startDevServer(PORT, env);
 const browser = await chromium.launch();
 const { rows: [{ session_version: ver }] } = await db.query("select session_version from auth_state where id = 1");
@@ -80,6 +83,15 @@ const measure = (page, sel) => page.evaluate((selector) => {
   });
 }, sel);
 
+// Every button in the open drawer: text >= 4.5:1; and a disabled ghost must look unlike an enabled one (dashed vs solid outline).
+const ghostCheck = async (page, who) => {
+  const all = await measure(page, ".drawer .btn, .drawer .link-btn, .drawer-close");
+  check(all.length > 0 && all.every((b) => b.vsBg >= 4.5), `${who}: G5 all ${all.length} buttons >=4.5:1 (min ${Math.min(...all.map((b) => b.vsBg)).toFixed(2)})`);
+  const look = (sel) => page.locator(sel).first().evaluate((el) => { const c = getComputedStyle(el); return { border: c.borderTopStyle, shadow: c.boxShadow, cursor: c.cursor, op: c.opacity }; });
+  const off = await look(".drawer .btn.ghost:disabled");
+  const on = await look(".drawer .btn.ghost:not(:disabled)");
+  check(off.border === "dashed" && on.border !== "dashed" && off.cursor === "not-allowed" && off.op === "1", `${who}: disabled ghost is dashed+not-allowed (${off.border}), enabled ghost is not (${on.border}, ${on.shadow.slice(0, 24)})`);
+};
 const shot = (page, name) => SHOT_DIR && page.screenshot({ path: `${SHOT_DIR}${name}.png` });
 
 // ================= Afterglow, five panels, side desk =================
@@ -104,10 +116,16 @@ for (const panel of PANELS) {
   check(names.every((n) => n === "clip/normal"), `${panel}: feed names wrap, no ellipsis (${names})`);
   await shot(page, `afterglow-${panel}-desk-open`);
   await page.context().close();
+  const owner = await openPage({ width: 1280, height: 800 }, { owner: true, saved: { "ttunes.look": "afterglow", "ttunes.layout": "side", "ttunes.panel": panel } });
+  await openDrawer(owner, "Owner tools");
+  await owner.getByRole("tab", { name: "Queue", exact: true }).click();
+  await owner.waitForTimeout(300);
+  await ghostCheck(owner, `owner ${panel}`);
+  await owner.context().close();
 }
 
 // ================= The Set =================
-for (const [name, viewport] of [["desk", { width: 1280, height: 800 }], ["phone", { width: 375, height: 812 }]]) {
+for (const [name, viewport] of [["desk", { width: 1280, height: 800 }], ["phone", { width: 390, height: 844 }]]) {
   const page = await openPage(viewport, { saved: { "ttunes.look": "theset", "ttunes.layout": "side" } });
   const dot = await page.locator(".on-air i").evaluate((el) => ({ a: getComputedStyle(el).animationName, glow: getComputedStyle(el).boxShadow }));
   check(dot.a === "none" && dot.glow !== "none", `The Set ${name}: dot static, lamp glow kept (${dot.a}, ${dot.glow.slice(0, 30)})`);
@@ -119,8 +137,17 @@ for (const [name, viewport] of [["desk", { width: 1280, height: 800 }], ["phone"
   const off = await measure(page, ".drawer .btn:disabled");
   check(off.length > 0 && off.every((b) => b.vsDrawer >= 4.5), `The Set ${name}: disabled button contrast ${off.map((b) => b.vsDrawer.toFixed(2))}`);
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `The Set ${name}: no horizontal scroll`);
+  await page.locator(".feed-name", { hasText: "Jonathan" }).scrollIntoViewIfNeeded();
+  const long = await page.locator(".feed-name", { hasText: "Jonathan" }).evaluate((el) => { const r = el.getBoundingClientRect(); const row = el.closest(".feed-row").getBoundingClientRect(); const chip = el.closest(".feed-row").querySelector(".chip").getBoundingClientRect(); return { h: r.height, inside: r.right <= row.right + 1, chipBelow: chip.top >= r.bottom - 1 }; });
+  check(long.inside && long.chipBelow, `The Set ${name}: long name stays inside its row and the chip sits below it, not beside (${long.h}px tall)`);
   await shot(page, `theset-${name}-drawer`);
   await page.context().close();
+  const ownerSet = await openPage(viewport, { owner: true, saved: { "ttunes.look": "theset", "ttunes.layout": "side" } });
+  await openDrawer(ownerSet, "Owner tools");
+  await ownerSet.getByRole("tab", { name: "Queue", exact: true }).click();
+  await ownerSet.waitForTimeout(300);
+  await ghostCheck(ownerSet, `owner The Set ${name}`);
+  await ownerSet.context().close();
 }
 
 check(errors.length === 0, `no console errors (${errors.join(" | ").slice(0, 300)})`);

@@ -102,8 +102,12 @@ html[data-look="theset"] {
 
   .drawer .btn { background: var(--btn); color: #fff; font-size: 1.15rem; }
   .drawer .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
-  .btn:disabled, .btn[aria-disabled="true"], .drawer .btn:disabled, .drawer .btn[aria-disabled="true"] { opacity: 1; background: transparent; color: var(--ink-soft); box-shadow: inset 0 0 0 3px currentColor; cursor: not-allowed; }
-  .feed-len, .up-next .dur { font-variant-numeric: tabular-nums; }
+  .btn:disabled, .btn[aria-disabled="true"], .drawer .btn:disabled, .drawer .btn[aria-disabled="true"] { opacity: 1; background: transparent; color: var(--ink-soft); border: 3px dashed currentColor; box-shadow: none; cursor: not-allowed; }
+  @media (min-width: 1000px) {
+    .feed-row { grid-template-columns: 52px minmax(0, 1fr); }
+    .feed-row .chip { grid-column: 2; justify-self: start; } /* chip drops under the name at every width, so a long name takes the full column and breaks on words, not beside the chip */
+  }
+  .feed-len { font-variant-numeric: tabular-nums; }
   .btn.small { min-height: 48px; min-width: 96px; padding: 0 18px; font-size: 1.1rem; }
   .requests { display: flex; flex-direction: column; gap: 28px; }
   .drawer label { display: block; margin: 14px 0 8px; font-size: 1rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -147,7 +151,7 @@ html[data-look="theset"] {
   .feed-row { margin: 0 0 14px; padding: 12px; background: var(--slip); box-shadow: 3px 4px 0 rgba(29, 15, 8, 0.35); transform: rotate(-0.8deg); }
   .feed-row:nth-child(even) { transform: rotate(0.7deg); }
   .feed-row img { border-radius: 4px; }
-  .feed-name { font-weight: 700; overflow-wrap: anywhere; text-transform: uppercase; letter-spacing: 0.05em; }
+  .feed-name { font-weight: 700; overflow-wrap: break-word; text-transform: uppercase; letter-spacing: 0.05em; }
   .feed-dedication { margin-top: 4px !important; font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: 1.25rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 
   .chip { display: inline-block; padding: 3px 10px; font-family: var(--font-display); font-size: 0.8125rem; text-transform: uppercase; white-space: nowrap; border: 2px solid var(--red); border-radius: 3px; color: var(--red); transform: rotate(-3deg); }
