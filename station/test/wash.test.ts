@@ -30,11 +30,24 @@ describe("wash", () => {
     expect(hot.C).toBeGreaterThanOrEqual(0.1);
   });
 
-  it("passes AA with white text on every colour for 200 random swatches", () => {
-    for (let i = 0; i < 200; i++) {
-      const rgb = [0, 0, 0].map(() => Math.floor(Math.random() * 256)) as Rgb;
-      const wash = washFromPixels(solid(rgb));
-      if (wash) for (const hex of Object.values(wash)) expect(whiteContrast(rgbOf(hex)), `${rgb} -> ${hex}`).toBeGreaterThanOrEqual(4.6);
+  it("passes AA with white text on every colour for a 216-swatch grid", () => {
+    const steps = [10, 60, 110, 160, 210, 250];
+    for (const r of steps) for (const g of steps) for (const b of steps) {
+      const wash = washFromPixels(solid([r, g, b]));
+      if (wash) for (const hex of Object.values(wash)) expect(whiteContrast(rgbOf(hex)), `${[r, g, b]} -> ${hex}`).toBeGreaterThanOrEqual(4.6);
     }
+  });
+
+  it("gives null for a tinted grey", () => {
+    expect(washFromPixels(solid(rgbOf("#7A7060")))).toBeNull();
+  });
+
+  it.each([["yellow", "#F2D21B"], ["orange", "#F08A00"], ["red", "#DC1E28"], ["teal", "#0096A0"], ["blue", "#2050E0"]])("%s: hot to mid stays saturated along the way", (_n, hex) => {
+    const wash = washFromPixels(solid(rgbOf(hex)))!;
+    const a = rgbToOklch(rgbOf(wash.hot));
+    const b = rgbToOklch(rgbOf(wash.mid));
+    const dh = ((b.h - a.h + 540) % 360) - 180;
+    for (let t = 0; t <= 1; t += 0.25) expect(a.C + (b.C - a.C) * t, `t=${t} hue ${(a.h + dh * t + 360) % 360}`).toBeGreaterThanOrEqual(0.08);
+    expect(Math.abs(dh)).toBeLessThanOrEqual(90);
   });
 });

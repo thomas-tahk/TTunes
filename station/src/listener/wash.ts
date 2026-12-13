@@ -19,12 +19,11 @@ export const luminance = ([r, g, b]: Rgb) => 0.2126 * channel(r) + 0.7152 * chan
 export const whiteContrast = (rgb: Rgb) => 1.05 / (luminance(rgb) + 0.05);
 
 type Lch = { L: number; C: number; h: number };
-const lin = (v: number) => channel(v);
 const delin = (v: number) => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
 const clamp255 = (v: number) => Math.min(255, Math.max(0, Math.round(v)));
 
 export function rgbToOklch([r, g, b]: Rgb): Lch {
-  const [lr, lg, lb] = [lin(r), lin(g), lin(b)];
+  const [lr, lg, lb] = [channel(r), channel(g), channel(b)];
   const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
   const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
   const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
@@ -84,9 +83,17 @@ function hueOf([r, g, b]: Rgb): { hue: number; sat: number; val: number } {
 }
 
 const BUCKETS = 12;
-const rotate = ([r, g, b]: Rgb): Rgb => [b, r, g]; // a different hue family when the picture has only one
 
-/** `pixels` is flat RGBA. Picks the two strongest hue families, weighted by how vivid they are; null when the picture is grey/black. */
+const MID_SHIFT = 75; // degrees from the song's hue toward magenta
+const MAGENTA = 330;
+/** The second colour: the hue moved along the shortest arc toward magenta, so the blend stays saturated (an opposite hue crosses olive/grey). */
+export function midHue(hue: number): number {
+  const arc = ((MAGENTA - hue + 540) % 360) - 180; // signed shortest arc to magenta
+  if (Math.abs(arc) < 20) return (hue - Math.sign(arc || 1) * 60 + 360) % 360; // already magenta: step away instead
+  return (hue + Math.sign(arc) * Math.min(MID_SHIFT, Math.abs(arc)) + 360) % 360;
+}
+
+/** `pixels` is flat RGBA. Takes the strongest hue family, weighted by how vivid it is; null when the picture is grey/black. */
 export function washFromPixels(pixels: ArrayLike<number>): Wash | null {
   const sums = Array.from({ length: BUCKETS }, () => ({ w: 0, rgb: [0, 0, 0] as Rgb }));
   for (let i = 0; i + 3 < pixels.length; i += 4) {
@@ -102,9 +109,12 @@ export function washFromPixels(pixels: ArrayLike<number>): Wash | null {
   if (ranked.length === 0) return null;
   const avg = (s: (typeof sums)[number]) => s.rgb.map((v) => Math.round(v / s.w)) as Rgb;
   const first = avg(ranked[0]);
-  const second = ranked[1] ? avg(ranked[1]) : rotate(first);
   const f = rgbToOklch(first);
   if (f.C < MIN_CHROMA) return null;
-  const deep = oklchToRgb({ L: 0.18, C: Math.min(f.C, 0.08), h: warm(f.h) });
-  return { hot: toHex(darkenForWhiteText(first)), mid: toHex(darkenForWhiteText(second)), deep: toHex(darkenForWhiteText(deep)) };
+  const hot = darkenForWhiteText(first);
+  const h = warm(f.h);
+  const mid = darkenForWhiteText(oklchToRgb({ L: f.L, C: Math.max(f.C, CHROMA_FLOOR), h: midHue(h) }));
+  // Deep is already far darker than AA needs; darkenForWhiteText would re-raise its chroma, so it is built directly.
+  const deep = oklchToRgb({ L: 0.26, C: Math.min(Math.max(f.C, 0.1), 0.12), h });
+  return { hot: toHex(hot), mid: toHex(mid), deep: toHex(deep) };
 }

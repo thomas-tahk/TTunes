@@ -6,8 +6,8 @@ looks:
     colors:
       wash-hot: "#C93C00"   # fallback; set per song from the thumbnail (wash.ts), AA vs white
       wash-mid: "#C2185B"
-      wash-deep: "#3D0B5C"
-      page: "#3D0B5C"
+      wash-deep: "#3D0B5C"   # fallback; per song it is the cover hue at OKLCH L 0.26, C 0.10-0.12 (wash.ts)
+      page: "var(--wash-deep)"   # html background and the 24px frame wear the per-song deep, not a fixed purple
       on-wash: "#FFFFFF"
       panel-yellow: "#FFE600"
       ink: "#1A0630"

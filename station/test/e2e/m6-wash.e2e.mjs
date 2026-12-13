@@ -49,6 +49,7 @@ async function verify(page, label) {
   });
   check(r.bg === r.deep, `${label}: html background ${r.bg} equals resolved --wash-deep ${r.deep}`);
   check(r.noH, `${label}: no horizontal scroll`);
+  check(r.deep !== "rgb(61, 11, 92)", `${label}: deep is not the CSS default purple`);
   return r;
 }
 
@@ -67,9 +68,22 @@ try {
       if (tag === "desk") {
         const png = await page.screenshot({ clip: { x: 10, y: 400, width: 1, height: 1 } });
         const px = await page.evaluate(async (b64) => { const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode(); const c = document.createElement("canvas"); c.width = c.height = 1; const x = c.getContext("2d"); x.drawImage(img, 0, 0); return [...x.getImageData(0, 0, 1, 1).data.slice(0, 3)]; }, png.toString("base64"));
-        check(px.join() !== "61,11,92", `${name} desk: frame pixel (10,400) is rgb(${px}), not rgb(61,11,92)`);
+        const want = idle.deep.match(/\d+/g).map(Number);
+        check(px.every((v, i) => Math.abs(v - want[i]) <= 1), `${name} desk: frame pixel (10,400) rgb(${px}) equals --wash-deep rgb(${want})`);
       }
       if (SHOTS) await page.screenshot({ path: `${SHOTS}wash-${name}-${tag}-idle.png` });
+      if (tag === "phone") for (const w of [320, 375, 390]) {
+        await page.setViewportSize({ width: w, height: 700 });
+        check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} @${w}: no horizontal scroll`);
+      }
+      await page.setViewportSize(vp);
+      if (name === "red" && tag === "desk") {
+        await page.evaluate(() => document.documentElement.style.setProperty("--wash-deep", "#004400")); // a song change
+        await page.waitForTimeout(700);
+        const both = await page.evaluate(() => [document.documentElement, document.querySelector(".shell")].map((e) => getComputedStyle(e).getPropertyValue("--wash-deep").trim()));
+        check(both[0] === both[1], `700ms after a change html and .shell --wash-deep match (${both})`);
+        await page.waitForTimeout(1500);
+      }
       await page.getByRole("button", { name: /play/i }).first().click();
       await verify(page, `${name} ${tag} playing`);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}wash-${name}-${tag}-playing.png` });
