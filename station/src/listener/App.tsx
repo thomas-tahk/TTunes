@@ -69,14 +69,14 @@ function useHintDismissed(drawerOpen: boolean): [boolean, () => void] {
   return [gone, dismiss];
 }
 
-function IdleFrame({ videoId }: { videoId?: string }) {
+function IdleFrame({ videoId, text }: { videoId?: string; text?: string }) {
   return (
     <>
       <div className="player-frame idle">
         <div className="player-host">{videoId && <img className="idle-art" src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`} alt="" />}</div>
       </div>
-      <p className="song-indicator idle">
-        <span>{videoId ? "Press Play to tune in" : "\u00a0"}</span>
+      <p className="song-indicator idle" aria-hidden={text ? undefined : true}>
+        <span>{text ?? "\u00a0"}</span>
       </p>
     </>
   );
@@ -124,7 +124,7 @@ export function App() {
     if (owner) await ownerRequests.reload();
   };
 
-  // The request bar, its drawer and the tip sit right after the player and Play in the DOM (where they are on a phone), so Tab follows the picture.
+  // The request bar, its drawer and the tip follow the player, Play and title in the DOM on a phone (Side), so Tab follows the picture.
   // Stacked: the same pieces in page flow, the tip right above the request box, every section shown (no tabs).
   const shownTab = stacked ? "all" : drawerTab;
   const drawer = (
@@ -162,23 +162,25 @@ export function App() {
 
   // One flat list of keyed siblings: switching layout only reorders them, so nothing unmounts (typed text and focus survive).
   // Play comes right after the player in both layouts, so it is on the first screen before it is pressed (#52).
-  // Side: player, Play, request bar + drawer, tip, titles, up next. Stacked: player, Play, titles, up next, tip, requests.
+  // Side: player, Play, titles, request bar + drawer, tip, up next. Stacked: player, Play, titles, up next, tip, requests.
   const parts: Record<string, React.ReactNode> = { requests: drawer, hint };
   let order: string[];
   if (view.status === "loading") {
     parts.message = <Message title="Tuning in" body="Finding out what's on air." />;
-    parts.player = <PlayerStage><IdleFrame /></PlayerStage>;
+    parts.player = <PlayerStage><IdleFrame text="Tuning in" /></PlayerStage>;
     order = ["player", "message", "requests"];
   } else if (view.status === "error") {
     parts.message = <Message title="Can't reach the station" body="The schedule didn't load. Check your connection." action={{ label: "Try again", run: () => void retry() }} />;
-    order = ["message", "requests"];
+    parts.player = <PlayerStage><IdleFrame /></PlayerStage>;
+    order = ["player", "message", "requests"];
   } else if (!view.playing.current) {
     parts.message = <Message title="Off air" body="Nothing is in the library yet. Check back soon." action={{ label: "Check again", run: () => void retry() }} />;
-    order = ["message", "requests"];
+    parts.player = <PlayerStage><IdleFrame /></PlayerStage>;
+    order = ["player", "message", "requests"];
   } else {
     parts.player = (
       <PlayerStage>
-        {started ? <Player playing={view.playing} serverTime={serverTime} onPausedChange={setPaused} /> : <IdleFrame videoId={view.playing.current.videoId} />}
+        {started ? <Player playing={view.playing} serverTime={serverTime} onPausedChange={setPaused} /> : <IdleFrame videoId={view.playing.current.videoId} text="Press Play to tune in" />}
       </PlayerStage>
     );
     parts.title = <Title playing={view.playing} />;
@@ -194,7 +196,9 @@ export function App() {
     <div className={`shell${drawerOpen && !stacked ? " drawer-open" : ""}`} style={washStyle}>
       <header>
         <span className="wordmark">TTunes</span>
-        {live ? (
+        {view.status === "loading" ? (
+          <span className="on-air off pending" aria-hidden="true">Off air</span>
+        ) : live ? (
           <span className="on-air">
             <i aria-hidden="true" /> Live
           </span>

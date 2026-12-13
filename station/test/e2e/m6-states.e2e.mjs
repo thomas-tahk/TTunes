@@ -34,7 +34,22 @@ const open = async (look, layout, [width, height]) => {
   return page;
 };
 const shot = (page, name) => SHOTS && page.screenshot({ path: `${SHOTS}${name}.png` });
-const pill = async (page) => ({ text: (await page.locator(".on-air").innerText()).trim(), dots: await page.locator(".on-air i").count() });
+const pill = async (page) => ({ text: (await page.locator(".on-air").textContent()).trim(), dots: await page.locator(".on-air i").count(), vis: await page.locator(".on-air").evaluate((e) => getComputedStyle(e).visibility), box: await page.locator(".on-air").boundingBox() });
+// G2: player at least 200px tall, 16:9 within 2% once wide enough.
+const g2 = async (page, label) => { const b = await box(page, ".player-host"); check(b.height >= 200 && (b.width < 356 || Math.abs(b.width / b.height - 16 / 9) < 0.02), `${label}: G2 player ${Math.round(b.width)}x${Math.round(b.height)}`); };
+// G5: text colour on its (possibly transparent) background chain is at least 4.5:1.
+const g5 = async (page, sel, label) => {
+  const ratio = await page.locator(sel).first().evaluate((el) => {
+    const parse = (c) => c.match(/[\d.]+/g).map(Number);
+    const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+    let bg = null;
+    for (let n = el; n && !bg; n = n.parentElement) { const c = parse(getComputedStyle(n).backgroundColor); if (c.length < 4 || c[3] > 0.9) bg = c; }
+    const hi = Math.max(lum(parse(getComputedStyle(el).color)), lum(bg || [255, 255, 255])) + 0.05;
+    const lo = Math.min(lum(parse(getComputedStyle(el).color)), lum(bg || [255, 255, 255])) + 0.05;
+    return hi / lo;
+  });
+  check(ratio >= 4.5, `${label}: G5 contrast ${ratio.toFixed(2)}`);
+};
 const box = (page, sel) => page.locator(sel).first().boundingBox();
 const within = (a, b) => ["x", "y", "width", "height"].every((k) => Math.abs(a[k] - b[k]) <= 2);
 const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
@@ -55,6 +70,9 @@ try {
     const p = await pill(page);
     check(/^live$/i.test(p.text) && p.dots === 1, `${label}: pill "${p.text}" with its dot`);
     check(await noHScroll(page), `${label}: no horizontal scroll`);
+    await g2(page, label);
+    await g5(page, ".song-indicator.idle span", `${label} band`);
+    await g5(page, ".on-air", `${label} pill`);
     if (w === "320" && layout === "side") {
       const t = await box(page, ".titles");
       check(t.y + t.height <= 568, `${label}: title bottom ${Math.round(t.y + t.height)} <= 568`);
@@ -95,7 +113,13 @@ try {
     const lb = await box(loading, ".player-stage");
     check(!!lb && within(lb, readyBox), `${look} ${tag} loading: .player-stage matches ready box (${lb && rounded(lb)} vs ${rounded(readyBox)})`);
     let p = await pill(loading);
-    check(p.dots === 0 && /^off air$/i.test(p.text), `${look} ${tag} loading: pill "${p.text}", no dot`);
+    check(p.dots === 0 && p.vis === "hidden" && p.box.width > 40 && p.box.height > 15, `${look} ${tag} loading: pill hidden but sized (${Math.round(p.box.width)}x${Math.round(p.box.height)})`);
+    check((await loading.locator(".song-indicator.idle").innerText()).trim() === "Tuning in", `${look} ${tag} loading: band reads "Tuning in"`);
+    await g2(loading, `${look} ${tag} loading`);
+    await g5(loading, ".song-indicator.idle span", `${look} ${tag} loading band`);
+    const mb = await box(loading, ".message");
+    check(tag === "phone" || mb.x > lb.x + lb.width - 2, `${look} ${tag} loading: message sits right of the frame on desk`);
+    check(mb.y + mb.height <= size[1], `${look} ${tag} loading: message inside the first screen`);
     check(await noHScroll(loading), `${look} ${tag} loading: no horizontal scroll`);
     await shot(loading, `loading-${look}-${tag}`);
     release();
@@ -105,8 +129,10 @@ try {
     await err.route("**/api/now", (r) => r.abort());
     await err.goto(BASE);
     await err.getByText("Can't reach the station").waitFor();
+    const sb = await box(err, ".player-stage");
+    check(!!sb && within(sb, readyBox), `${look} ${tag} error: .player-stage matches ready box`);
     p = await pill(err);
-    check(p.dots === 0 && /^off air$/i.test(p.text), `${look} ${tag} error: pill "${p.text}", no dot`);
+    check(p.vis === "visible" && p.dots === 0 && /^off air$/i.test(p.text), `${look} ${tag} error: pill "${p.text}", no dot`);
     await shot(err, `error-${look}-${tag}`);
     await err.context().close();
 
@@ -114,8 +140,10 @@ try {
     await off.route("**/api/now", (r) => r.fulfill({ json: nowEmpty }));
     await off.goto(BASE);
     await off.getByRole("heading", { name: "Off air" }).waitFor();
+    const ob = await box(off, ".player-stage");
+    check(!!ob && within(ob, readyBox), `${look} ${tag} offair: .player-stage matches ready box`);
     p = await pill(off);
-    check(p.dots === 0 && /^off air$/i.test(p.text), `${look} ${tag} offair: pill "${p.text}", no dot`);
+    check(p.vis === "visible" && p.dots === 0 && /^off air$/i.test(p.text), `${look} ${tag} offair: pill "${p.text}", no dot`);
     await shot(off, `offair-${look}-${tag}`);
     await off.context().close();
   }
