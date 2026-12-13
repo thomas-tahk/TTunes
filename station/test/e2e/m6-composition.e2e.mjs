@@ -68,7 +68,29 @@ async function checkPhoneSettings(page, tag) {
   check(bad.length === 0, `${tag}: still G1/G2 ${bad.join("; ")}`);
 }
 
+// every option of every compact select fits its box (text width <= select width minus its padding (the padding holds the caret))
+async function selectsFit(page, tag) {
+  const bad = await page.evaluate(async () => {
+    const out = [];
+    const ctx = document.createElement("canvas").getContext("2d");
+    for (const sel of document.querySelectorAll("#settings-panel select")) {
+      const cs = getComputedStyle(sel);
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const room = sel.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      for (const o of sel.options) if (ctx.measureText(o.text).width > room) out.push(`${sel.name}=${o.text} ${Math.round(ctx.measureText(o.text).width)}>${Math.round(room)}`);
+    }
+    return out;
+  });
+  check(bad.length === 0, `${tag}: compact select text fits ${bad.join("; ")}`);
+}
+
 try {
+  for (const w of [320, 375, 390]) for (const look of ["afterglow", "theset"]) {
+    const { page, ctx } = await open(look, "side", [w, 800]);
+    await openSettings(page);
+    await selectsFit(page, `${look} ${w} fit`);
+    await ctx.close();
+  }
   for (const look of ["afterglow", "theset"]) for (const layout of ["side", "stacked"]) for (const size of [[1280, 800], [390, 844], [320, 568]]) {
     const [w, h] = size;
     const { page, ctx, errors } = await open(look, layout, size);
