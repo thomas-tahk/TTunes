@@ -1,0 +1,42 @@
+/* Pointer feedback and the drawer's slide. Loaded last. Hover only where a real pointer exists, so a tap never leaves a hover look stuck;
+   movement only when the user has not asked for less of it. State changes (colour, ring) still happen with reduced motion. */
+
+@media (hover: hover) and (pointer: fine) {
+  /* Afterglow: the white pill tints toward the song's colour; drawer buttons ease toward the drawer colour */
+  html[data-look="afterglow"] .btn:not(:disabled):not([aria-disabled="true"]):not(.ghost):hover { background: color-mix(in srgb, #fff 86%, var(--wash-hot)); }
+  html[data-look="afterglow"] .drawer .btn:not(:disabled):not([aria-disabled="true"]):not(.ghost):hover { background: color-mix(in srgb, var(--ink) 80%, var(--drawer-bg)); }
+  html[data-look="afterglow"] .song-card-body .btn:not(.ghost):hover { background: color-mix(in srgb, var(--drawer-bg) 82%, var(--ink)); }
+  /* The Set: red lamp lights up; the gold Play plate gets a ring because its fill is a gradient */
+  html[data-look="theset"] .btn:not(:disabled):not([aria-disabled="true"]):not(.ghost):not(.play):hover { background: #D61A26; }
+  html[data-look="theset"] .song-card-body .btn:not(.ghost):hover { background: color-mix(in srgb, var(--gold) 80%, #fff); }
+  html[data-look="theset"] .play:hover { box-shadow: 0 5px 0 #1b0c06, 0 0 0 5px var(--gold); }
+  html[data-look] .btn.ghost:not(:disabled):hover { box-shadow: inset 0 0 0 6px currentColor; }
+
+  html[data-look] .drawer-tab:hover { box-shadow: inset 0 0 0 6px currentColor; }
+  html[data-look][data-layout="side"] .drawer-tab:hover { padding-right: 20px; }
+  html[data-look] .seg:hover:not(.on), html[data-look] .look-switch label:hover:not(.on) { box-shadow: inset 0 0 0 3px currentColor; }
+}
+
+/* press: all pointers. Reduced motion gets a ring instead of the shrink. */
+html[data-look] .btn:not(:disabled):not([aria-disabled="true"]):active { box-shadow: inset 0 0 0 3px currentColor; }
+html[data-look="theset"] .btn.play:not(:disabled):not([aria-disabled="true"]):active { box-shadow: 0 2px 0 #1b0c06; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-look] .btn { transition: transform 120ms cubic-bezier(.2, .8, .2, 1), background-color 120ms, box-shadow 120ms; }
+  html[data-look] .btn:not(:disabled):not([aria-disabled="true"]):active { transform: scale(.97); box-shadow: none; }
+  html[data-look="theset"] .btn.play:not(:disabled):not([aria-disabled="true"]):active { transform: translateY(3px); box-shadow: 0 2px 0 #1b0c06; }
+  html[data-look] .drawer-tab, html[data-look] .seg, html[data-look] .look-switch label { transition: padding 120ms ease-out, box-shadow 120ms, background-color 120ms; }
+
+  /* the drawer slides in from the right and back out (wide Side layout only; on a phone it is in the page flow) */
+  @media (min-width: 1000px) {
+    html[data-layout="side"] .drawer { transition: transform 260ms cubic-bezier(.32, .72, 0, 1), display 260ms allow-discrete; }
+    html[data-layout="side"] .drawer[hidden] { display: none; transform: translateX(100%); }
+    html[data-layout="side"] .drawer-tab { transition: right 260ms cubic-bezier(.32, .72, 0, 1), padding 120ms ease-out, box-shadow 120ms; }
+    @starting-style { html[data-layout="side"] .drawer:not([hidden]) { transform: translateX(100%); } }
+  }
+}
+
+/* The Set Play already shifts 3px when pressed (theset.css); with reduced motion only its shadow changes */
+@media (prefers-reduced-motion: reduce) {
+  html[data-look="theset"] .btn.play:active { transform: none; }
+}
