@@ -81,6 +81,7 @@ html[data-look="afterglow"][data-panel="cream"] .drawer .btn.ghost { background:
 html[data-look="afterglow"][data-panel="cream"] .drawer input, html[data-look="afterglow"][data-panel="cream"] .drawer textarea { border-bottom-color: var(--accent); }
 html[data-look="afterglow"][data-panel="cream"] .mine, html[data-look="afterglow"][data-panel="cream"] .song-card-body { background: var(--accent); color: #fff; }
 html[data-look="afterglow"][data-panel="cream"] .song-card-body .btn { background: #fff; color: var(--accent); }
+html[data-look="afterglow"][data-panel="cream"] .song-card-body .btn.ghost { background: transparent; color: #fff; border-color: #fff; }
 html[data-look="afterglow"][data-panel="cream"] .chip { border-color: var(--accent); color: var(--accent); }
 html[data-look="afterglow"][data-panel="cream"] .mode-open, html[data-look="afterglow"][data-panel="cream"] .status-queued { background: var(--accent); color: #fff; }
 html[data-look="afterglow"][data-panel="cream"] .status-playing { background: var(--wash-hot); border-color: var(--wash-hot); color: #fff; }
