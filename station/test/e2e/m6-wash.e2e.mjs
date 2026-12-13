@@ -31,6 +31,7 @@ const solidPng = ([r, g, b]) => {
 const names = Object.keys(COVERS);
 const idOf = (n) => `wash${n.padEnd(7, "x")}`.slice(0, 11);
 
+const washes = {};
 const server = await startDevServer(PORT, env);
 const browser = await chromium.launch();
 
@@ -64,6 +65,7 @@ try {
       await page.goto(BASE);
       await page.getByTestId("now-title").waitFor();
       const idle = await verify(page, `${name} ${tag} idle`);
+      washes[name] ??= await page.evaluate(() => Object.fromEntries(["hot", "mid", "deep"].map((k) => [k, document.documentElement.style.getPropertyValue(`--wash-${k}`)])));
       check(idle.hot.toLowerCase() !== "#c93c00", `${name} ${tag}: wash came from the cover (hot ${idle.hot})`);
       if (tag === "desk") {
         const png = await page.screenshot({ clip: { x: 10, y: 400, width: 1, height: 1 } });
@@ -77,19 +79,27 @@ try {
         check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} @${w}: no horizontal scroll`);
       }
       await page.setViewportSize(vp);
-      if (name === "red" && tag === "desk") {
-        await page.evaluate(() => document.documentElement.style.setProperty("--wash-deep", "#004400")); // a song change
-        await page.waitForTimeout(700);
-        const both = await page.evaluate(() => [document.documentElement, document.querySelector(".shell")].map((e) => getComputedStyle(e).getPropertyValue("--wash-deep").trim()));
-        check(both[0] === both[1], `700ms after a change html and .shell --wash-deep match (${both})`);
-        await page.waitForTimeout(1500);
-      }
       await page.getByRole("button", { name: /play/i }).first().click();
       await verify(page, `${name} ${tag} playing`);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}wash-${name}-${tag}-playing.png` });
       await ctx.close();
     }
   }
+  // A song change teal -> red: the same custom properties useWash sets, caught 700ms into the 1.4s transition.
+  await seedOnly("teal");
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(() => localStorage.setItem("ttunes.look", "afterglow"));
+  await ctx.route("https://i.ytimg.com/**", (route) => route.fulfill({ status: 200, contentType: "image/png", headers: { "access-control-allow-origin": "*" }, body: solidPng(COVERS.teal) }));
+  const page = await ctx.newPage();
+  await page.goto(BASE);
+  await page.getByTestId("now-title").waitFor();
+  await page.waitForTimeout(2200);
+  await page.evaluate((w) => { for (const k of ["hot", "mid", "deep"]) document.documentElement.style.setProperty(`--wash-${k}`, w[k]); }, washes.red);
+  await page.waitForTimeout(700);
+  const both = await page.evaluate(() => [document.documentElement, document.querySelector(".shell")].map((e) => getComputedStyle(e).getPropertyValue("--wash-deep").trim()));
+  check(both[0] === both[1], `700ms after a change html and .shell --wash-deep match (${both})`);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}wash-transition-teal-red-700ms.png` });
+  await ctx.close();
   console.log("E2E PASS");
 } finally {
   await browser.close();

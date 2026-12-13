@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { darkenForWhiteText, FALLBACK_WASH, rgbToOklch, washFromPixels, whiteContrast, type Rgb } from "../src/listener/wash.ts";
+import { darkenForWhiteText, FALLBACK_WASH, oklchToRgb, rgbToOklch, washFromPixels, whiteContrast, type Rgb } from "../src/listener/wash.ts";
 
 const rgbOf = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
 const solid = (rgb: Rgb, n = 16) => Array.from({ length: n }, () => [...rgb, 255]).flat();
@@ -42,12 +43,31 @@ describe("wash", () => {
     expect(washFromPixels(solid(rgbOf("#7A7060")))).toBeNull();
   });
 
-  it.each([["yellow", "#F2D21B"], ["orange", "#F08A00"], ["red", "#DC1E28"], ["teal", "#0096A0"], ["blue", "#2050E0"]])("%s: hot to mid stays saturated along the way", (_n, hex) => {
+  it.each([["yellow", "#F2D21B"], ["orange", "#F08A00"], ["red", "#DC1E28"], ["teal", "#0096A0"], ["blue", "#2050E0"], ["green", "#1EC83C"], ["lime", "#A0E020"], ["forest", "#1E7A32"]])("%s: hot to mid stays saturated and never crosses olive", (_n, hex) => {
     const wash = washFromPixels(solid(rgbOf(hex)))!;
     const a = rgbToOklch(rgbOf(wash.hot));
     const b = rgbToOklch(rgbOf(wash.mid));
+    expect(a.C).toBeGreaterThanOrEqual(0.08);
+    expect(b.C).toBeGreaterThanOrEqual(0.08);
     const dh = ((b.h - a.h + 540) % 360) - 180;
-    for (let t = 0; t <= 1; t += 0.25) expect(a.C + (b.C - a.C) * t, `t=${t} hue ${(a.h + dh * t + 360) % 360}`).toBeGreaterThanOrEqual(0.08);
-    expect(Math.abs(dh)).toBeLessThanOrEqual(90);
+    expect(Math.abs(dh)).toBeLessThanOrEqual(120);
+    for (let t = 0; t <= 1; t += 0.1) {
+      const h = (a.h + dh * t + 360) % 360;
+      expect(h < 90 || h > 120, `t=${t} hue ${h}`).toBe(true);
+    }
+  });
+
+  it("deep keeps a visible tint (C >= 0.05, L <= 0.34) at every hue", () => {
+    for (let h = 0; h < 360; h += 15) {
+      const wash = washFromPixels(solid(oklchToRgb({ L: 0.7, C: 0.15, h })))!;
+      const deep = rgbToOklch(rgbOf(wash.deep));
+      expect(deep.C, `hue ${h} deep ${wash.deep}`).toBeGreaterThanOrEqual(0.05);
+      expect(deep.L).toBeLessThanOrEqual(0.345);
+      expect(whiteContrast(rgbOf(wash.deep))).toBeGreaterThanOrEqual(4.6);
+    }
+  });
+
+  it("the shell gradient still interpolates in oklch", () => {
+    expect(readFileSync("src/listener/themes/afterglow.css", "utf8")).toContain("in oklch");
   });
 });

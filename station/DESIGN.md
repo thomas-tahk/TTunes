@@ -6,8 +6,8 @@ looks:
     colors:
       wash-hot: "#C93C00"   # fallback; set per song from the thumbnail (wash.ts), AA vs white
       wash-mid: "#C2185B"
-      wash-deep: "#3D0B5C"   # fallback; per song it is the cover hue at OKLCH L 0.26, C 0.10-0.12 (wash.ts)
-      page: "var(--wash-deep)"   # html background and the 24px frame wear the per-song deep, not a fixed purple
+      wash-deep: "#3D0B5C"   # fallback only
+      page: "#3D0B5C"        # fallback only; the page follows the per-song deep (see the wash note below)
       on-wash: "#FFFFFF"
       panel-yellow: "#FFE600"
       ink: "#1A0630"
@@ -69,6 +69,7 @@ Layouts (`html[data-layout]`): **Side** has a two-column desktop with a fixed ri
 ## Colors
 
 - Afterglow text on the wash is always white. `wash.ts` darkens extracted colours until white reaches 4.6:1. The drawer palette is per panel; the panel variables are scoped to `.drawer` and `.drawer-tab`.
+- Afterglow wash, per song (wash.ts): `hot` is the cover colour; `mid` is its hue moved about 75 degrees toward magenta (greens go toward blue) at chroma 0.16 or the most the screen allows, and both are darkened to AA. `deep` keeps the cover hue at the darkest OKLCH lightness in 0.26-0.34 that reaches chroma 0.08 (up to 0.12); cyan and teal hues cannot get that much chroma in sRGB, so they land near 0.05 at L 0.34. The html background and the 24px frame wear `deep`, so there is no fixed purple except as the fallback. Gradients interpolate in OKLCH.
 - The Set: white or gold on red and dark; dark brown ink on brass and paper. Status uses `--ok` #0B5D2A and `--bad` #A8001E in both looks.
 - No pastel or low-contrast surfaces (owner taste). The yellow panel exists but is not the default.
 

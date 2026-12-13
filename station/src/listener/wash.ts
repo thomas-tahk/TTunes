@@ -86,15 +86,30 @@ const BUCKETS = 12;
 
 const MID_SHIFT = 75; // degrees from the song's hue toward magenta
 const MAGENTA = 330;
-/** The second colour: the hue moved along the shortest arc toward magenta, so the blend stays saturated (an opposite hue crosses olive/grey). */
+/** The second colour: the hue moved along the shortest arc toward magenta, so the blend stays saturated (an opposite hue crosses olive/grey).
+ *  Greens (100-150 degrees) go toward blue instead: the short way round runs through olive. */
 export function midHue(hue: number): number {
+  if (hue >= 100 && hue <= 150) return hue + 80;
   const arc = ((MAGENTA - hue + 540) % 360) - 180; // signed shortest arc to magenta
   if (Math.abs(arc) < 20) return (hue - Math.sign(arc || 1) * 60 + 360) % 360; // already magenta: step away instead
   return (hue + Math.sign(arc) * Math.min(MID_SHIFT, Math.abs(arc)) + 360) % 360;
 }
 
-/** `pixels` is flat RGBA. Takes the strongest hue family, weighted by how vivid it is; null when the picture is grey/black. */
-export function washFromPixels(pixels: ArrayLike<number>): Wash | null {
+const MID_CHROMA = 0.16;
+const DEEP_L = [0.26, 0.28, 0.3, 0.32, 0.34];
+function maxChroma(L: number, h: number): number {
+  let c = 0.3;
+  while (c > 0 && !inGamut(oklchToLinear({ L, C: c, h }))) c -= 0.005;
+  return Math.max(c, 0);
+}
+/** Darkest lightness in 0.26-0.34 where the hue can reach chroma 0.08; otherwise 0.34 at the most chroma the screen allows. */
+function deepColour(hue: number, chroma: number): Rgb {
+  const L = DEEP_L.find((l) => maxChroma(l, hue) >= 0.08) ?? DEEP_L[DEEP_L.length - 1];
+  return oklchToRgb({ L, C: Math.min(Math.max(chroma, 0.08), 0.12, maxChroma(L, hue)), h: hue });
+}
+
+/** Strongest hue family of a flat RGBA picture, weighted by how vivid it is; null when nothing is vivid. */
+function dominantColour(pixels: ArrayLike<number>): Rgb | null {
   const sums = Array.from({ length: BUCKETS }, () => ({ w: 0, rgb: [0, 0, 0] as Rgb }));
   for (let i = 0; i + 3 < pixels.length; i += 4) {
     const rgb: Rgb = [pixels[i], pixels[i + 1], pixels[i + 2]];
@@ -105,16 +120,17 @@ export function washFromPixels(pixels: ArrayLike<number>): Wash | null {
     slot.w += w;
     rgb.forEach((v, c) => (slot.rgb[c] += v * w));
   }
-  const ranked = sums.filter((s) => s.w > 0).sort((a, b) => b.w - a.w);
-  if (ranked.length === 0) return null;
-  const avg = (s: (typeof sums)[number]) => s.rgb.map((v) => Math.round(v / s.w)) as Rgb;
-  const first = avg(ranked[0]);
-  const f = rgbToOklch(first);
-  if (f.C < MIN_CHROMA) return null;
-  const hot = darkenForWhiteText(first);
+  const top = sums.reduce((best, s) => (s.w > best.w ? s : best));
+  return top.w > 0 ? (top.rgb.map((v) => Math.round(v / top.w)) as Rgb) : null;
+}
+
+/** `pixels` is flat RGBA; null when the picture is grey/black so the caller falls back. */
+export function washFromPixels(pixels: ArrayLike<number>): Wash | null {
+  const first = dominantColour(pixels);
+  const f = first && rgbToOklch(first);
+  if (!first || !f || f.C < MIN_CHROMA) return null;
   const h = warm(f.h);
-  const mid = darkenForWhiteText(oklchToRgb({ L: f.L, C: Math.max(f.C, CHROMA_FLOOR), h: midHue(h) }));
-  // Deep is already far darker than AA needs; darkenForWhiteText would re-raise its chroma, so it is built directly.
-  const deep = oklchToRgb({ L: 0.26, C: Math.min(Math.max(f.C, 0.1), 0.12), h });
-  return { hot: toHex(hot), mid: toHex(mid), deep: toHex(deep) };
+  const mid = darkenForWhiteText(oklchToRgb({ L: f.L, C: Math.max(f.C, MID_CHROMA), h: midHue(h) }));
+  // Deep is far darker than AA needs; darkenForWhiteText would re-raise its chroma, so it is built directly.
+  return { hot: toHex(darkenForWhiteText(first)), mid: toHex(mid), deep: toHex(deepColour(h, f.C)) };
 }
