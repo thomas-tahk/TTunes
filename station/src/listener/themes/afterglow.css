@@ -93,7 +93,7 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
 
 /* drawer content: flat, ruled rows instead of boxes */
 .drawer .btn { background: var(--ink); color: var(--drawer-bg); border-radius: 0; font-size: 1.05rem; }
-.drawer .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
+.drawer .btn.ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
 .btn.small { min-height: 48px; min-width: 96px; padding: 0 15px; font-size: 1rem; }
 .requests { display: flex; flex-direction: column; gap: 30px; }
 .drawer label { display: block; margin: 14px 0 8px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
@@ -121,7 +121,7 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
 .song-card-length { margin: 0; color: #e9dcf5; font-weight: 800; }
 .song-card-status p { margin: 0; font-weight: 800; }
 .song-card-body .btn { background: var(--drawer-bg); color: var(--ink); margin-top: 0; width: auto; }
-.song-card-body .btn.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 3px #fff; }
+.song-card-body .btn.ghost { background: transparent; color: #fff; border-color: #fff; }
 .song-card-body :focus-visible { outline-color: #fff; }
 .song-card-body .owner-error { color: #fff; } /* errors for this song show inside its card, on the dark panel */
 .owner-meta { display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
