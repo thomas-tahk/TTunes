@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 export type DrawerTab = "requests" | "add" | "tools";
 /** "all": the Stacked layout shows every section in the page, so nothing is a tab. */
@@ -27,6 +27,17 @@ export function Drawer({ open, owner, tab, stacked, onTab, onToggle, label, chil
   const opener = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
   const wasStacked = useRef(stacked);
+  // The slide (motion.css) is for the user's own open/close, not for a layout switch that shows or hides the drawer.
+  const [slide, setSlide] = useState(false);
+  const [layoutSeen, setLayoutSeen] = useState(stacked);
+  if (layoutSeen !== stacked) {
+    setLayoutSeen(stacked);
+    setSlide(false);
+  }
+  const toggle = () => {
+    setSlide(true);
+    onToggle();
+  };
 
   useEffect(() => {
     // Switching layout opens or hides the drawer without the user asking: leave focus and scroll where they are.
@@ -47,7 +58,11 @@ export function Drawer({ open, owner, tab, stacked, onTab, onToggle, label, chil
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onToggle();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setSlide(true);
+      onToggle();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onToggle]);
@@ -64,16 +79,16 @@ export function Drawer({ open, owner, tab, stacked, onTab, onToggle, label, chil
 
   return (
     <>
-      {!stacked && <button ref={opener} type="button" className="drawer-tab" aria-expanded={open} aria-controls="drawer" onClick={onToggle}>
+      {!stacked && <button ref={opener} type="button" className="drawer-tab" aria-expanded={open} aria-controls="drawer" onClick={toggle}>
         <span>{label}</span>
       </button>}
-      <aside id="drawer" className="drawer" aria-label="Queue and requests" hidden={!open && !stacked}>
+      <aside id="drawer" className="drawer" data-slide={slide || undefined} aria-label="Queue and requests" hidden={!open && !stacked}>
         <div className="drawer-head">
           <h2 ref={heading} tabIndex={-1}>
             Queue &amp; requests
           </h2>
           {!stacked && (
-            <button type="button" className="drawer-close" onClick={onToggle}>
+            <button type="button" className="drawer-close" onClick={toggle}>
               Close
             </button>
           )}
