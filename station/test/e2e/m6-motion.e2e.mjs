@@ -63,9 +63,23 @@ const PROBE = `<div id="probe"><button class="btn small" id="p-solid">Solid</but
 const MESSAGE = `<div class="message" id="probe-msg" style="grid-row:9;grid-column:1"><button class="btn" id="p-msg">Retry</button></div>`;
 const PROBES = { "solid (drawer)": "#p-solid", "ghost (drawer)": "#p-ghost", "song-card solid": "#p-card", "song-card ghost": "#p-card-ghost", "message button": "#p-msg" };
 
-async function open(ctxOptions) {
+async function contrastCheck(page, label, loc) {
+  const el = loc.first();
+  if (!(await loc.count())) throw new Error(`E2E FAIL: ${label} is not on the page`);
+  await page.mouse.move(2, 2); await page.waitForTimeout(200);
+  const atRest = await contrastOf(el);
+  await el.hover(); await page.waitForTimeout(250);
+  const hovered = await contrastOf(el);
+  check(atRest >= 4.5 && hovered >= 4.5, `${label}: contrast rest ${atRest.toFixed(2)}, hover ${hovered.toFixed(2)} (>= 4.5)`);
+  await page.mouse.move(2, 2);
+}
+const REAL = { "settings button": ".settings-btn", "drawer tab": ".drawer-tab", "drawer close": ".drawer-close", "drawer section tab": ".drawer-tab-btn:not(.on)", "paste/search tab": ".tab:not(.on)", "request-mode option": ".seg:not(.on)", "real song-card solid": "[data-testid=preview] .song-card-body .btn:not(.ghost)" };
+const CARD = { videoId: "seedSong002", title: "Golden Hour", durationSec: 300, thumbnail: "https://i.ytimg.com/vi/seedSong002/hqdefault.jpg", channelTitle: "Seed" };
+
+async function open(ctxOptions, setup) {
   const ctx = await browser.newContext(ctxOptions);
   await ctx.addCookies(cookie);
+  await setup?.(ctx);
   const page = await ctx.newPage();
   const errors = [];
   const seedCover = (url) => /ytimg\.com|favicon/.test(url); // the seeded songs' covers do not exist: expected 404s
@@ -73,7 +87,7 @@ async function open(ctxOptions) {
   page.on("response", (r) => r.status() >= 400 && !seedCover(r.url()) && errors.push(`${r.status()} ${r.url()}`));
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(BASE);
-  await page.getByTestId("now-title").waitFor();
+  if (!setup) await page.getByTestId("now-title").waitFor();
   await page.waitForTimeout(500);
   return { ctx, page, errors };
 }
@@ -129,7 +143,11 @@ try {
   await page.evaluate(([probe, msg]) => { document.querySelector(".drawer").insertAdjacentHTML("afterbegin", probe); document.querySelector("main").insertAdjacentHTML("beforeend", msg); }, [PROBE, MESSAGE]);
   await page.locator(".drawer-tab").click(); // open the drawer so the probes can be hovered
   await page.locator("#p-solid").waitFor();
-  for (const [l, panel] of [["afterglow", "dark"], ["afterglow", "black"], ["afterglow", "frosted"], ["afterglow", "cream"], ["theset", "dark"]]) {
+  await page.route("**/api/requests/preview**", (r) => r.fulfill({ json: CARD }));
+  await page.locator("#req-link").fill("https://youtu.be/seedSong002");
+  await page.getByRole("button", { name: "Look up" }).click();
+  await page.locator("[data-testid=preview] .song-card-body").waitFor();
+  for (const [l, panel] of [["afterglow", "dark"], ["afterglow", "black"], ["afterglow", "frosted"], ["afterglow", "cream"], ["afterglow", "yellow"], ["theset", "dark"]]) {
     await look(page, l);
     await page.evaluate((v) => { document.documentElement.dataset.panel = v; }, panel);
     await page.waitForTimeout(300);
@@ -146,6 +164,7 @@ try {
         await page.mouse.move(5, 5); await page.mouse.up();
       }
     }
+    for (const [name, sel] of Object.entries(REAL)) await contrastCheck(page, `${l}/${panel} ${name}`, page.locator(sel));
     if (panel === "dark" || panel === "cream") {
       await page.locator("#p-ghost").hover(); await page.waitForTimeout(250);
       await shot(page, `${l}-${panel}-ghost-hover`);
@@ -170,6 +189,15 @@ try {
   check(errors.length === 0, `no console errors (${errors.join(" | ")})`);
   await ctx.close();
 
+  // a real message button: the schedule call fails, so the page shows "Try again"
+  const msg = await open({ viewport: { width: 1280, height: 800 } }, async (c) => c.route("**/api/now**", (r) => r.abort()));
+  for (const l of ["afterglow", "theset"]) {
+    await look(msg.page, l);
+    await msg.page.waitForTimeout(300);
+    await contrastCheck(msg.page, `${l} real message button`, msg.page.locator("main .message .btn"));
+  }
+  await msg.ctx.close();
+
   // reduced motion: states change, nothing moves
   const rm = await open({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
   for (const l of ["afterglow", "theset"]) {
@@ -188,6 +216,7 @@ try {
     await rm.page.locator(".drawer-tab").click();
     check(!(await d.isVisible()), `${l} reduced: drawer hides at once`);
   }
+  check(rm.errors.length === 0, `reduced motion: no console errors (${rm.errors.join(" | ")})`);
   await rm.ctx.close();
 
   // G1 on the other phone widths
@@ -207,6 +236,7 @@ try {
   await tbtn.tap(); await tc.page.waitForTimeout(300);
   check((await rest(tbtn)).join() === tBefore.join(), "touch: .drawer-tab looks the same after a tap");
   check(await noHScroll(tc.page), "touch 375: no horizontal scroll");
+  check(tc.errors.length === 0, `touch: no console errors (${tc.errors.join(" | ")})`);
   await tc.ctx.close();
   console.log("E2E PASS");
 } finally {

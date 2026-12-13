@@ -5,14 +5,15 @@
 
 @media (hover: hover) and (pointer: fine) {
   /* ---- Afterglow ---- */
-  html[data-look="afterglow"] .btn:not(:disabled):not([aria-disabled="true"]):not(.ghost):hover { background: color-mix(in srgb, #fff 86%, var(--wash-hot)); }
-  html[data-look="afterglow"] .drawer .btn:not(:disabled):not([aria-disabled="true"]):not(.ghost):not(.song-card-body .btn):hover { background: color-mix(in srgb, var(--ink) 80%, var(--drawer-bg)); }
+  html[data-look="afterglow"] .btn:not(:disabled):not([aria-disabled="true"]):not(.ghost):not(.drawer .btn):hover { background: color-mix(in srgb, #fff 86%, var(--wash-hot)); }
+  html[data-look="afterglow"] .drawer .btn:not(:disabled):not([aria-disabled="true"]):not(.ghost):not(.song-card-body .btn):hover { background-image: linear-gradient(rgba(0, 0, 0, 0.14) 0 0); }
+  html[data-look="afterglow"][data-panel="black"] .drawer .btn:not(:disabled):not([aria-disabled="true"]):not(.ghost):not(.song-card-body .btn):hover { background-image: linear-gradient(rgba(255, 255, 255, 0.18) 0 0); }
+  html[data-look="afterglow"][data-panel="cream"] .drawer .btn:not(:disabled):not([aria-disabled="true"]):not(.ghost):not(.song-card-body .btn):hover { background-image: linear-gradient(rgba(0, 0, 0, 0.18) 0 0); }
   html[data-look="afterglow"] .drawer .song-card-body .btn:not(:disabled):not([aria-disabled="true"]):not(.ghost):hover { background-image: linear-gradient(color-mix(in srgb, currentColor 14%, transparent) 0 0); }
   html[data-look="afterglow"] .btn.ghost:not(:disabled):not([aria-disabled="true"]):hover,
   html[data-look="afterglow"] .drawer-tab:hover,
   html[data-look="afterglow"] .seg:hover:not(.on),
   html[data-look="afterglow"] .look-switch label:hover:not(.on),
-  html[data-look="afterglow"] .settings-btn:hover:not([aria-expanded="true"]),
   html[data-look="afterglow"] .drawer-close:hover,
   html[data-look="afterglow"] .drawer-tab-btn:hover:not(.on),
   html[data-look="afterglow"] .tab:hover:not(.on) { background-image: linear-gradient(color-mix(in srgb, currentColor 14%, transparent) 0 0); }
@@ -23,12 +24,14 @@
   html[data-look="theset"] .shell main .message .btn:not(:disabled):not([aria-disabled="true"]):not(.ghost):hover { background: color-mix(in srgb, var(--brass) 80%, #fff); }
   html[data-look="theset"] .btn.play:not(:disabled):not([aria-disabled="true"]):hover { box-shadow: 0 5px 0 #1b0c06, 0 2.5px 0 6.5px var(--gold); }
   html[data-look="theset"] .btn.ghost:not(:disabled):not([aria-disabled="true"]):hover { box-shadow: inset 0 0 0 3px currentColor; }
-  html[data-look="theset"] .drawer-tab:hover { box-shadow: inset 0 0 0 6px currentColor; }
+  html[data-look="theset"] .drawer-tab:hover { box-shadow: inset 0 0 0 3px currentColor; }
   html[data-look="theset"] .seg:hover:not(.on), html[data-look="theset"] .look-switch label:hover:not(.on) { box-shadow: inset 0 0 0 3px currentColor; }
-  html[data-look="theset"] .settings-btn:hover:not([aria-expanded="true"]),
   html[data-look="theset"] .drawer-close:hover,
   html[data-look="theset"] .drawer-tab-btn:hover:not(.on),
   html[data-look="theset"] .tab:hover:not(.on) { background-image: linear-gradient(color-mix(in srgb, currentColor 14%, transparent) 0 0); }
+
+  /* the Settings button sits on the song wash: darken it, a text-colour tint would lower its contrast */
+  html[data-look] .settings-btn:hover:not([aria-expanded="true"]) { background-image: linear-gradient(rgba(0, 0, 0, 0.18) 0 0); }
 
   @media (min-width: 1000px) {
     html[data-look][data-layout="side"] .drawer-tab:hover { padding-right: 20px; }
