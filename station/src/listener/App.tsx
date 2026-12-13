@@ -157,7 +157,7 @@ export function App() {
   const playButton = !started && (
     <button type="button" className="btn play" onClick={() => setStarted(true)}>
       <span aria-hidden="true" className="play-icon" />
-      Play
+      <span className="play-label">Play</span>
     </button>
   );
 

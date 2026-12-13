@@ -91,6 +91,11 @@ try {
     await g2(page, label);
     await g5Band(page, `${label}`);
     await g5Pill(page, ".on-air", `${label} pill`);
+    if (look === "afterglow") {
+      const [pb, ib] = [await box(page, ".play"), await box(page, ".play-icon")];
+      const dy = Math.abs(ib.y + ib.height / 2 - (pb.y + pb.height / 2));
+      check(dy <= 3, `${label}: Play triangle centred (off by ${dy.toFixed(1)}px)`);
+    }
     if (w === "320" && layout === "side") {
       const t = await box(page, ".titles");
       check(t.y + t.height <= 568, `${label}: title bottom ${Math.round(t.y + t.height)} <= 568`);

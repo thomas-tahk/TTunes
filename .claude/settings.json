@@ -21,7 +21,9 @@
       "Bash(npx tsc:*)",
       "Bash(npx vitest:*)",
       "Bash(node test/e2e/:*)",
-      "Bash(docker exec:*)"
+      "Bash(docker exec:*)",
+      "Bash(docker compose exec -T db createdb:*)",
+      "Bash(docker compose exec -T db dropdb:*)"
     ]
   }
 }
