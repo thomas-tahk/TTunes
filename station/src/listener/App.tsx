@@ -99,7 +99,7 @@ export function App() {
   const { feed, mine, afterPost, reloadFeed } = useRequests(playingNow);
   useEffect(() => setWaitingOnRequest(requestActive(mine)), [mine]);
   const [hintGone, dismissHint] = useHintDismissed(drawerOpen);
-  const wash = useWash(playingNow?.current?.videoId);
+  useWash(playingNow?.current?.videoId);
   const ownerRequests = useOwnerRequests(owner, playingNow);
   const moderation = { note: ownerRequests.note, kept: ownerRequests.kept, busyId: ownerRequests.busyId, onAct: (id: number, action: Action) => void ownerRequests.moderate(id, action) };
 
@@ -174,9 +174,8 @@ export function App() {
   }
   const body = order.map((key) => <Fragment key={key}>{parts[key]}</Fragment>);
 
-  const washStyle = { "--wash-hot": wash.hot, "--wash-mid": wash.mid, "--wash-deep": wash.deep } as React.CSSProperties;
   return (
-    <div className={`shell${drawerOpen && !stacked ? " drawer-open" : ""}`} style={washStyle}>
+    <div className={`shell${drawerOpen && !stacked ? " drawer-open" : ""}`}>
       <header>
         <span className="wordmark">TTunes</span>
         <span className="on-air">

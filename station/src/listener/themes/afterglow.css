@@ -26,7 +26,7 @@ html[data-look="afterglow"] {
   --font-display: "Anton", Impact, "Arial Narrow Bold", "Helvetica Neue Condensed Bold", sans-serif;
   --font-body: "Archivo", "Avenir Next", system-ui, sans-serif;
 
-& { background: #3D0B5C; }
+& { background: var(--wash-deep); transition: --wash-deep 1.4s ease; }
 body { font-family: var(--font-body); color: var(--on-wash); }
 
 /* ---------- page ---------- */
@@ -170,6 +170,7 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .on-air i { animation: none !important; }
   .shell { transition: none; }
+  & { transition: none; }
 }
 }
 
