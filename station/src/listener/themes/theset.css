@@ -11,6 +11,7 @@ html[data-look="theset"] {
   --brass: #E8B437;
   --brass-dark: #9C6F0E;
   --gold: #FFD15C;
+  --select-bg: var(--gold); --select-ink: #1b0c06; --select-edge: var(--brass); --select-label: var(--gold);
   --ink: #1d0f08;
   --ink-soft: #5a3a2a;
   --paper: #FFF6D8;

@@ -8,6 +8,7 @@
 /* Scoped to <html data-look="afterglow"> so only one look applies; The Set lives in theset.css. */
 html[data-look="afterglow"] {
   /* palette */
+  --select-bg: #000; --select-ink: #fff; --select-edge: #fff; --select-label: #fff; /* phone Settings selects: white outline */
   --wash-hot: #C93C00; /* set per song by useWash; these are the AA-safe fallback */
   --wash-mid: #C2185B;
   --wash-deep: #3D0B5C;

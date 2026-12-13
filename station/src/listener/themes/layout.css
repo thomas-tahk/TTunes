@@ -28,11 +28,12 @@ header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; min
 .look-switch { margin: 0; padding: 0; border: 0; min-width: 0; display: inline-flex; align-items: center; gap: 6px; }
 .look-switch legend { float: left; padding: 0 6px 0 0; }
 .look-switch label { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-width: 3px; border-style: solid; cursor: pointer; }
-.settings-panel.compact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
-.select-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: #fff; }
+.settings-panel.compact { display: grid; grid-template-columns: repeat(var(--select-cols, 3), minmax(0, 1fr)); gap: 8px; align-items: end; }
+.settings-panel.compact:not(:has(select[name=panel])) { --select-cols: 2; }
+.select-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: var(--select-label, #fff); }
 .select-field span { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
-.select-field select { width: 100%; min-width: 0; min-height: 44px; padding: 0 6px; border: 3px solid #fff; border-radius: 6px; background: #000; color: #fff; font: inherit; font-size: 1rem; font-weight: 700; }
-.select-field select:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.select-field select { width: 100%; min-width: 0; min-height: 44px; padding: 0 6px; border: 3px solid var(--select-edge, #fff); border-radius: 6px; background: var(--select-bg, #000); color: var(--select-ink, #fff); font: inherit; font-size: 1rem; font-weight: 700; }
+.select-field select:focus-visible { outline: 3px solid var(--select-label, #fff); outline-offset: 2px; }
 .look-switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .signin, .owner-badge { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
 .owner-badge { padding: 0 14px; text-decoration: none; }
@@ -214,8 +215,8 @@ html[data-layout="side"] {
 }
 
 /* =====================================================================================================
-   Stacked layout: one column in page flow, in DOM order: player, Play, now playing, up next, the tip, then requests
-   (box + feed) and, for the owner, Add song and Owner tools. No drawer, no fixed tab.
+   Stacked layout: in page flow, in DOM order: player, Play, now playing, up next, the tip, then requests (box + feed)
+   and, for the owner, Add song and Owner tools. One column on a phone; from 1000px Play sits beside the title. No drawer, no fixed tab.
    ===================================================================================================== */
 html[data-layout="stacked"] {
   --pad: 30px;
@@ -230,7 +231,7 @@ html[data-layout="stacked"] {
   .hint-bubble { position: relative; max-width: 340px; margin: 0 0 -12px; }
   .hint-bubble::after { content: ""; position: absolute; left: 28px; bottom: -12px; border: 10px solid transparent; border-bottom: 0; border-top: 12px solid var(--hint-bg); }
 
-  /* Play sits right under the player: the player gives up height (136px = Play and its gap) so Play is on the first screen */
+  /* the player gives up height (372px of other content; 140px more while Settings is open) so Play and the title are on the first screen; Play sits beside the title */
   @media (min-width: 1000px) {
     .player-stage { width: min(100%, max(384px, calc((100dvh - 372px) * 16 / 9 + 28px))); }
     .shell:has(#settings-panel) .player-stage { width: min(100%, max(384px, calc((100dvh - 372px - 140px) * 16 / 9 + 28px))); }

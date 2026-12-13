@@ -1,5 +1,8 @@
 import { applyPanel, type Panel, PANELS } from "./panel.ts";
 
+/** Phone selects have room for about six characters, so two long names go short there (the radios keep the full text). */
+const SHORT: Partial<Record<Panel, string>> = { dark: "Dark", black: "Black" };
+
 /** Per-browser choice of the Afterglow panel colour; same radio pattern as the Look and Layout switches. */
 export function PanelSwitch({ panel, onChange, compact }: { panel: Panel; onChange: (next: Panel) => void; compact?: boolean }) {
   const choose = (next: Panel) => {
@@ -12,7 +15,7 @@ export function PanelSwitch({ panel, onChange, compact }: { panel: Panel; onChan
         <span>Panel</span>
         <select name="panel" value={panel} onChange={(e) => choose(e.target.value as Panel)}>
           {PANELS.map((o) => (
-            <option key={o.id} value={o.id}>{o.label}</option>
+            <option key={o.id} value={o.id}>{SHORT[o.id] ?? o.label}</option>
           ))}
         </select>
       </label>
