@@ -68,15 +68,16 @@ async function checkPhoneSettings(page, tag) {
   check(bad.length === 0, `${tag}: still G1/G2 ${bad.join("; ")}`);
 }
 
-// every option of every compact select fits its box (text width <= select width minus its padding (the padding holds the caret))
+// every option of every compact select fits its box with air before the caret (judge: "Afterglow" touching its arrow read as cramped)
 async function selectsFit(page, tag) {
   const bad = await page.evaluate(async () => {
     const out = [];
+    const CARET_ZONE = 22; // the caret spans the right 14px; 8px of air before it
     const ctx = document.createElement("canvas").getContext("2d");
     for (const sel of document.querySelectorAll("#settings-panel select")) {
       const cs = getComputedStyle(sel);
       ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      const room = sel.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const room = sel.clientWidth - parseFloat(cs.paddingLeft) - CARET_ZONE; // caret + air, so text never touches the arrow
       for (const o of sel.options) if (ctx.measureText(o.text).width > room) out.push(`${sel.name}=${o.text} ${Math.round(ctx.measureText(o.text).width)}>${Math.round(room)}`);
     }
     return out;

@@ -29,10 +29,11 @@ header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; min
 .look-switch legend { float: left; padding: 0 6px 0 0; }
 .look-switch label { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-width: 3px; border-style: solid; cursor: pointer; }
 .settings-panel.compact { justify-content: space-between; display: grid; grid-template-columns: var(--select-cols, minmax(0, max-content) minmax(0, max-content) minmax(0, max-content)); gap: 4px; align-items: end; }
-.settings-panel.compact:not(:has(select[name=panel])) { --select-cols: minmax(0, max-content) minmax(0, max-content); }
+.settings-panel.compact:not(:has(select[name=panel])) { --select-cols: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.settings-panel.compact:not(:has(select[name=panel])) select { width: 100%; }
 .select-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: var(--select-label, #fff); }
 .select-field span { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
-.select-field select { width: auto; min-width: 0; min-height: 44px; padding: 0 14px 0 2px; border: 3px solid var(--select-edge, #fff); border-radius: 6px; appearance: none; /* own 10px caret instead of the 22px native one: three selects must fit 320px */ background: linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 9px) 55% / 5px 5px no-repeat, linear-gradient(135deg, currentColor 50%, transparent 50%) calc(100% - 5px) 55% / 5px 5px no-repeat, var(--select-bg, #000); color: var(--select-ink, #fff); font: inherit; font-size: 1rem; font-weight: 700; }
+.select-field select { width: auto; min-width: 0; min-height: 44px; padding: 0 22px 0 2px; border: 3px solid var(--select-edge, #fff); border-radius: 6px; appearance: none; /* own 10px caret instead of the 22px native one: three selects must fit 320px */ background: linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 9px) 55% / 5px 5px no-repeat, linear-gradient(135deg, currentColor 50%, transparent 50%) calc(100% - 5px) 55% / 5px 5px no-repeat, var(--select-bg, #000); color: var(--select-ink, #fff); font: inherit; font-size: 1rem; font-weight: 700; }
 .select-field select:focus-visible { outline: 3px solid var(--select-label, #fff); outline-offset: 2px; }
 .look-switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .signin, .owner-badge { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
@@ -159,7 +160,7 @@ footer { margin-top: 22px; min-height: 44px; }
   .settings-btn { width: 44px; padding: 0; justify-content: center; }
   .settings-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   header:has(.owner-badge) .wordmark { flex: 1 0 100%; }
-  .settings-panel { row-gap: 8px; padding: 8px 6px; }
+  .settings-panel.compact { row-gap: 8px; margin-inline: calc(-1 * var(--pad)); padding: 8px 10px; border-radius: 0; } /* full-bleed strip: three selects keep 16px text (no iOS focus zoom) and air before each caret */
   .settings-panel .look-switch { row-gap: 6px; }
   .look-switch label { padding: 0 8px; }
   .segmented { grid-template-columns: 1fr; }
