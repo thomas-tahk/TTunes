@@ -235,13 +235,13 @@ try {
   await owner.getByRole("radio", { name: /^Off/ }).click();
   await owner.waitForFunction(() => document.querySelector('[role="radio"][aria-checked="true"]')?.textContent?.startsWith("Off"));
   check((await db.query("select value from settings where key = 'request_mode'")).rows[0].value === "off", "mode saved as off");
-  check((await owner.getByRole("heading", { name: "Request a song" }).count()) === 0, "owner's own box follows the uncached mode (hidden when Off)");
+  check((await owner.locator(".request-box").count()) === 0, "owner's own box follows the uncached mode (hidden when Off)");
   await alice.getByRole("heading", { name: "Request a song" }).waitFor({ state: "detached", timeout: 60000 });
   check(true, "listener's request box disappears on its next refresh");
   await owner.getByRole("radio", { name: /^Approve first/ }).click();
   await owner.waitForFunction(() => document.querySelector('[role="radio"][aria-checked="true"]')?.textContent?.startsWith("Approve first"));
   check((await db.query("select value from settings where key = 'request_mode'")).rows[0].value === "approve", "Approve first is saved");
-  check((await owner.getByRole("heading", { name: "Request a song" }).count()) === 1, "owner's own request box is back after leaving Off");
+  check((await owner.locator(".request-box").count()) === 1, "owner's own request box is back after leaving Off");
   await shot("owner-final");
   await layoutOk("final");
 

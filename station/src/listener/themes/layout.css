@@ -85,7 +85,10 @@ footer { margin-top: 22px; min-height: 44px; }
 
 /* drawer contents, shared by both looks: sizes, spacing and where things sit (moved here from the look files, where they were identical) */
 .link-btn { border: 0; padding: 0 8px; text-decoration: underline; }
-.drawer-panel { padding-top: 10px; }
+.drawer-panel { padding-top: 24px; }
+html .drawer label { margin-top: 20px; } /* beats the look files' 14px (package F can drop theirs) */
+.request-box .hint { margin-bottom: 8px; }
+.drawer .feed-head h3 { font-size: 1.5rem; margin-bottom: 10px; }
 .owner-panel, .requests { display: block; }
 .owner-row { display: flex; gap: 10px; align-items: flex-end; }
 .hint { margin: 8px 0 0; }
@@ -108,8 +111,9 @@ footer { margin-top: 22px; min-height: 44px; }
 .feed-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .feed-note { margin: 12px 0 0; }
 .feed-body { min-width: 0; overflow: hidden; }
-.feed-body p { margin: 0; overflow: hidden; overflow-wrap: anywhere; }
-.feed-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.feed-body p { margin: 0; overflow-wrap: anywhere; }
+.feed-title { display: block; }
+html .drawer .feed-row .feed-name { white-space: normal; text-overflow: clip; overflow-wrap: anywhere; } /* beats the looks' nowrap+ellipsis until package F deletes them */
 .mod-actions { grid-column: 1 / -1; margin-top: 4px; }
 .feed-row .mod-actions .btn.small { min-width: 88px; padding: 0 14px; }
 .feed .owner-done, .feed .owner-error { margin: 10px 0 0; }

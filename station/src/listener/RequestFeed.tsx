@@ -14,6 +14,9 @@ const STATUS_LABEL: Record<RequestStatus, string> = {
   denied: "Denied",
 };
 
+/** Owner view: requests waiting for a decision lead; order is otherwise kept. */
+const waitingFirst = (items: FeedItem[]) => [...items.filter((i) => i.status === "waiting"), ...items.filter((i) => i.status !== "waiting")];
+
 function Row({ item, moderation }: { item: FeedItem; moderation?: Moderation }) {
   const li = useRef<HTMLLIElement>(null);
   const acted = useRef(false);
@@ -45,7 +48,7 @@ export function RequestFeed({ feed, retry, moderation }: { feed: FeedState; retr
   return (
     <section className="feed" aria-labelledby="feed-h">
       <div className="feed-head">
-        <h2 id="feed-h">Requests</h2>
+        <h3 id="feed-h">Requests</h3>
         {feed.status === "ready" && <span className={`chip mode-${feed.mode}`} data-testid="mode-chip">{MODE_LABEL[feed.mode]}</span>}
       </div>
       {moderation?.note && (
@@ -63,7 +66,7 @@ export function RequestFeed({ feed, retry, moderation }: { feed: FeedState; retr
       {feed.status === "ready" && feed.requests.length === 0 && <p className="feed-note">No requests yet. Be the first.</p>}
       {feed.status === "ready" && feed.requests.length > 0 && (
         <ul className="feed-list" data-testid="feed">
-          {feed.requests.map((item) => <Row key={item.id} item={item} moderation={moderation} />)}
+          {(moderation ? waitingFirst(feed.requests) : feed.requests).map((item) => <Row key={item.id} item={item} moderation={moderation} />)}
         </ul>
       )}
     </section>

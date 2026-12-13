@@ -119,11 +119,16 @@ export function App() {
         <DrawerPanel id="requests" tab={owner ? shownTab : "requests"} owner={owner}>
           <div className="requests">
             {owner && <RequestSettings feed={ownerRequests.feed} onMode={(mode) => void ownerRequests.setMode(mode)} onReload={() => void ownerRequests.reload()} />}
-            {boxMode !== "off" && <RequestBox mine={mine} mode={boxMode} onPosted={posted} />}
             {owner ? (
-              <RequestFeed feed={ownerRequests.feed} retry={() => void ownerRequests.reload()} moderation={moderation} />
+              <>
+                <RequestFeed feed={ownerRequests.feed} retry={() => void ownerRequests.reload()} moderation={moderation} />
+                {boxMode !== "off" && <RequestBox mine={mine} mode={boxMode} onPosted={posted} />}
+              </>
             ) : (
-              <RequestFeed feed={feed} retry={() => void reloadFeed()} />
+              <>
+                {boxMode !== "off" && <RequestBox mine={mine} mode={boxMode} onPosted={posted} />}
+                <RequestFeed feed={feed} retry={() => void reloadFeed()} />
+              </>
             )}
           </div>
         </DrawerPanel>

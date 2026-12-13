@@ -282,7 +282,7 @@ try {
   const owner = await open({ viewport: { width: 1280, height: 800 }, owner: true });
   await owner.goto(BASE);
   await owner.getByTestId("now-title").waitFor();
-  for (const [name, heading] of [["Requests", "Request a song"], ["Add song", "Add song"], ["Owner tools", "Controls"]]) {
+  for (const [name, heading] of [["Requests", "Queue & requests"], ["Add song", "Add song"], ["Owner tools", "Controls"]]) {
     for (const [w, h] of [[1280, 800], [375, 812]]) {
       await owner.setViewportSize({ width: w, height: h });
       if ((await owner.locator(".drawer-tab").getAttribute("aria-expanded")) === "true") await owner.keyboard.press("Escape");

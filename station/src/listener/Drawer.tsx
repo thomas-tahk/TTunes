@@ -69,8 +69,8 @@ export function Drawer({ open, owner, tab, stacked, onTab, onToggle, label, chil
       </button>}
       <aside id="drawer" className="drawer" aria-label="Queue and requests" hidden={!open && !stacked}>
         <div className="drawer-head">
-          <h2 ref={heading} tabIndex={-1}>
-            Queue &amp; requests
+          <h2 id="drawer-h" ref={heading} tabIndex={-1}>
+            {owner ? "Queue & requests" : label}
           </h2>
           {!stacked && (
             <button type="button" className="drawer-close" onClick={onToggle}>
