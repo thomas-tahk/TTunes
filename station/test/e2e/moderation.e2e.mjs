@@ -230,13 +230,13 @@ try {
   //    a tab that never pressed Play and has no request in flight doesn't poll, and sees it on its next load).
   await alice.reload();
   await openDrawer(alice);
-  await alice.getByRole("heading", { name: "Request a song" }).waitFor();
+  await alice.getByRole("heading", { name: "Request a song" }).first().waitFor();
   await alice.getByRole("button", { name: "Play" }).click();
   await owner.getByRole("radio", { name: /^Off/ }).click();
   await owner.waitForFunction(() => document.querySelector('[role="radio"][aria-checked="true"]')?.textContent?.startsWith("Off"));
   check((await db.query("select value from settings where key = 'request_mode'")).rows[0].value === "off", "mode saved as off");
   check((await owner.locator(".request-box").count()) === 0, "owner's own box follows the uncached mode (hidden when Off)");
-  await alice.getByRole("heading", { name: "Request a song" }).waitFor({ state: "detached", timeout: 60000 });
+  await alice.getByRole("heading", { name: "Request a song" }).first().waitFor({ state: "detached", timeout: 60000 });
   check(true, "listener's request box disappears on its next refresh");
   await owner.getByRole("radio", { name: /^Approve first/ }).click();
   await owner.waitForFunction(() => document.querySelector('[role="radio"][aria-checked="true"]')?.textContent?.startsWith("Approve first"));

@@ -115,7 +115,8 @@ export function RequestBox({ mine, mode, onPosted }: Props) {
   );
 
   return (
-    <section className="request-box" aria-labelledby="drawer-h">
+    <section className="request-box" aria-labelledby="req-h">
+      <h3 id="req-h">Request a song</h3>
       <div role="status" aria-live="polite">
         {mine && <MineNotice mine={mine} focusOnShow={sent} />}
       </div>

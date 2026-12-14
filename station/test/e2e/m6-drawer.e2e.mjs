@@ -88,24 +88,45 @@ try {
       await page.screenshot({ path: `${SHOTS}${look}-side-${tag}-drawer.png`, fullPage: true });
       await page.context().close();
     }
-    const owner = await open({ look, layout: "side", w: 1280, h: 800, owner: true });
-    const order = await owner.evaluate(() => {
-      const row = document.querySelector(".feed-row"); const box = document.querySelector(".request-box");
-      return { waiting: !!row.querySelector(".status-waiting"), before: !!(row.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING), h2: document.querySelector("#drawer h2").textContent.trim() };
-    });
-    check(order.waiting, `${look} owner: first .feed-row is waiting`);
-    check(order.before, `${look} owner: first .feed-row comes before .request-box in DOM order`);
-    check(order.h2 === "Queue & requests", `${look} owner: drawer heading stays "Queue & requests"`);
-    const ownerBad = await clipped(owner);
-    check(ownerBad.length === 0, `${look} owner: feed name and title not clipped ${ownerBad.join("; ")}`);
-    await owner.screenshot({ path: `${SHOTS}${look}-owner-drawer.png`, fullPage: true });
-    await owner.context().close();
+    for (const [tag, w, h] of sizes) {
+      const owner = await open({ look, layout: "side", w, h, owner: true });
+      const order = await owner.evaluate(() => {
+        const row = document.querySelector(".feed-row"); const box = document.querySelector(".request-box");
+        return { waiting: !!row.querySelector(".status-waiting"), before: !!(row.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING), h2: document.querySelector("#drawer h2").textContent.trim(), feedHead: document.querySelectorAll(".feed-head, [data-testid=mode-chip]").length, boxHead: document.querySelector(".request-box h3")?.textContent };
+      });
+      const who = `${look} owner ${tag} @${w}`;
+      check(order.waiting, `${who}: first .feed-row is waiting`);
+      check(order.before, `${who}: first .feed-row comes before .request-box in DOM order`);
+      check(order.h2 === "Queue & requests", `${who}: drawer heading stays "Queue & requests"`);
+      check(order.feedHead === 0, `${who}: no feed heading or Open chip for the owner`);
+      check(order.boxHead === "Request a song", `${who}: request form has its own "Request a song" heading`);
+      const ownerBad = await clipped(owner);
+      check(ownerBad.length === 0, `${who}: feed name and title not clipped ${ownerBad.join("; ")}`);
+      await owner.screenshot({ path: `${SHOTS}${look}-owner-${tag}-drawer.png`, fullPage: true });
+      await owner.context().close();
+    }
 
     const stacked = await open({ look, layout: "stacked", w: 1280, h: 800 });
     const stackedBad = await clipped(stacked);
     check(stackedBad.length === 0, `${look} stacked desk: feed name and title not clipped ${stackedBad.join("; ")}`);
     await stacked.screenshot({ path: `${SHOTS}${look}-stacked-desk.png`, fullPage: true });
     await stacked.context().close();
+  }
+  // Cream panel: the song-card ghost button (Add to queue) is readable at rest. A card needs YouTube, so the same markup is placed in the real drawer and its computed colours read.
+  {
+    const page = await open({ look: "afterglow", layout: "side", w: 1280, h: 800, owner: true });
+    await page.evaluate(() => { localStorage.setItem("ttunes.panel", "cream"); document.documentElement.dataset.panel = "cream"; });
+    const ratio = await page.evaluate(() => {
+      const body = document.createElement("div"); body.className = "song-card-body";
+      body.innerHTML = '<button type="button" class="btn small ghost">Add to queue</button>';
+      document.querySelector("#drawer").append(body);
+      const lum = (c) => { const scale = c.startsWith("color(") ? 255 : 1; const [r, g, b] = c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => v * scale).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const fg = getComputedStyle(body.firstChild).color, bg = getComputedStyle(body).backgroundColor;
+      const [hi, lo] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+      return { fg, bg, ratio: (hi + 0.05) / (lo + 0.05) };
+    });
+    check(ratio.ratio >= 4.5, `cream panel: song-card ghost button ${ratio.fg} on ${ratio.bg} is ${ratio.ratio.toFixed(2)}:1 (>= 4.5)`);
+    await page.context().close();
   }
   check(errors.length === 0, `no console errors (${errors.join(" | ")})`);
   console.log("E2E PASS");

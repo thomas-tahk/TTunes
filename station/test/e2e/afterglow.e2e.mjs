@@ -154,7 +154,7 @@ try {
   const tab = listener.getByRole("button", { name: "Request a song", exact: true });
   check((await tab.getAttribute("aria-expanded")) === "false", "drawer starts closed");
   await tab.click();
-  await listener.getByRole("heading", { name: "Request a song" }).waitFor();
+  await listener.getByRole("heading", { name: "Request a song" }).first().waitFor();
   check((await playerClearOfDrawer(listener)).ok, "listener drawer open @1280: covers none of the player");
   await shot(listener, "listener-drawer", 1280, 800);
   await listener.keyboard.press("Escape");
@@ -162,7 +162,7 @@ try {
   check(await tab.evaluate((el) => el === document.activeElement), "focus returns to the request tab");
   await listener.setViewportSize({ width: 375, height: 812 });
   await tab.click(); // opened AT phone width
-  await listener.getByRole("heading", { name: "Request a song" }).waitFor();
+  await listener.getByRole("heading", { name: "Request a song" }).first().waitFor();
   await sleep(600);
   const inView = await playerInViewport(listener);
   check(inView.ok, `listener drawer open @375: player still inside the viewport (top ${Math.round(inView.box.y)})`);
