@@ -65,6 +65,14 @@ const clipped = (page) => page.evaluate(([name, title]) => {
   return [fit(".feed-name", name), fit(".feed-title", title)].filter(Boolean);
 }, [NAME, TITLE]);
 
+/** Nothing cut off: every feed row ends inside the list, and the list needs no scrolling. */
+const rowsFit = (page) => page.evaluate(() => {
+  const el = document.querySelector(".feed-list");
+  const list = el.getBoundingClientRect();
+  const out = [...document.querySelectorAll(".feed-row")].filter((r) => r.getBoundingClientRect().bottom > list.bottom + 0.5).length;
+  return { out, scrolls: el.scrollHeight > el.clientHeight + 1 };
+});
+
 try {
   mkdirSync(SHOTS, { recursive: true });
   const sizes = [["desk", 1280, 800], ["phone", 390, 844], ["small", 320, 568]];
@@ -75,6 +83,8 @@ try {
       const heads = await page.locator("#drawer h2").allTextContents();
       const tabLabel = (await page.locator(".drawer-tab").textContent()).trim();
       check(heads.length === 1 && heads[0].trim() === tabLabel, `${label}: listener drawer has exactly one h2, "${heads[0]?.trim()}", equal to the tab label "${tabLabel}" (${heads.length} h2)`);
+      check((await page.locator(".request-box h3").count()) === 0, `${label}: listener form has no second "Request a song" heading`);
+      if (w === 320) { const f = await rowsFit(page); check(f.out === 0 && !f.scrolls, `${label}: every feed row is inside the list (${f.out} cut off, scrolls ${f.scrolls})`); }
       const bad = await clipped(page);
       check(bad.length === 0, `${label}: feed name and title are in full, nothing clipped ${bad.join("; ")}`);
       // Drawer head bottom to the next heading (the feed's h3 when the request box has none) and to the first label.
@@ -100,6 +110,13 @@ try {
       check(order.h2 === "Queue & requests", `${who}: drawer heading stays "Queue & requests"`);
       check(order.feedHead === 0, `${who}: no feed heading or Open chip for the owner`);
       check(order.boxHead === "Request a song", `${who}: request form has its own "Request a song" heading`);
+      console.log("DBG", JSON.stringify(await owner.evaluate(() => { const r = document.querySelector(".request-settings"); const h = r.querySelector("h2"); const c = getComputedStyle(r); return { bt: c.borderTopWidth, mt: c.marginTop, pt: c.paddingTop, fs: getComputedStyle(h).fontSize, ff: getComputedStyle(h).fontFamily.slice(0, 20), cls: r.className }; })));
+      if (w === 320) {
+        const f = await rowsFit(owner);
+        check(f.out === 0 && !f.scrolls, `${who}: every feed row is inside the list (${f.out} cut off, scrolls ${f.scrolls})`);
+        const tops = await owner.locator(".drawer-tab-btn").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+        check(tops.length === 3 && new Set(tops).size === 1, `${who}: all three tabs share one row (tops ${tops})`);
+      }
       const ownerBad = await clipped(owner);
       check(ownerBad.length === 0, `${who}: feed name and title not clipped ${ownerBad.join("; ")}`);
       await owner.screenshot({ path: `${SHOTS}${look}-owner-${tag}-drawer.png`, fullPage: true });

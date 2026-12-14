@@ -136,7 +136,7 @@ export function App() {
             {owner ? (
               <>
                 <RequestFeed feed={ownerRequests.feed} retry={() => void ownerRequests.reload()} moderation={moderation} />
-                {boxMode !== "off" && <RequestBox mine={mine} mode={boxMode} onPosted={posted} />}
+                {boxMode !== "off" && <RequestBox mine={mine} mode={boxMode} owner onPosted={posted} />}
               </>
             ) : (
               <>

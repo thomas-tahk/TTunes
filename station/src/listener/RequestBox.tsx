@@ -31,12 +31,14 @@ const oneLine = (text: string) => text.replace(/[\s\u00a0]+/g, " ").trim();
 interface Props {
   mine: Mine | null;
   mode: Mode | null;
+  /** The owner's drawer heading is "Queue & requests", so the form names itself; a listener's drawer heading already says "Request a song". */
+  owner?: boolean;
   onPosted: (posted?: PostedRequest) => Promise<void>;
 }
 
 type Open = { source: "link" | "search"; videoId: string } | null;
 
-export function RequestBox({ mine, mode, onPosted }: Props) {
+export function RequestBox({ mine, mode, owner, onPosted }: Props) {
   const [name, setName] = useState(savedName);
   const [dedication, setDedication] = useState("");
   const [by, setBy] = useState<"link" | "search">("link");
@@ -115,8 +117,8 @@ export function RequestBox({ mine, mode, onPosted }: Props) {
   );
 
   return (
-    <section className="request-box" aria-labelledby="req-h">
-      <h3 id="req-h">Request a song</h3>
+    <section className="request-box" aria-labelledby={owner ? "req-h" : "drawer-h"}>
+      {owner && <h3 id="req-h">Request a song</h3>}
       <div role="status" aria-live="polite">
         {mine && <MineNotice mine={mine} focusOnShow={sent} />}
       </div>

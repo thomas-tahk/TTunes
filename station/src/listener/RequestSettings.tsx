@@ -12,7 +12,7 @@ export function RequestSettings({ feed, onMode, onReload }: { feed: OwnerFeed; o
   return (
     <div className="owner-controls request-settings" data-testid="request-settings">
       <h2 id="request-settings-h">
-        Requests <span className="chip waiting-badge" data-testid="waiting-badge" aria-label={`${waiting} waiting for approval`}>{waiting}</span>
+        <span className="sr-only">Requests</span> <span className="chip waiting-badge" data-testid="waiting-badge" aria-label={`${waiting} waiting for approval`}>{waiting}</span> <span aria-hidden="true">waiting for approval</span>
       </h2>
       {feed.status === "loading" && <p>Loading…</p>}
       {feed.status === "error" && (

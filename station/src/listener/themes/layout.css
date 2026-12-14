@@ -79,6 +79,7 @@ footer { margin-top: 22px; min-height: 44px; }
 .drawer { padding: 28px 30px 40px; }
 .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .drawer-tabs { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 14px 0 6px; }
+@media (max-width: 360px) { .drawer-tabs { flex-wrap: nowrap; gap: 4px 12px; } html .drawer .drawer-tabs .drawer-tab-btn { font-size: 1rem; white-space: nowrap; } }
 .segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .feed-row { flex: none; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 6px 14px; align-items: start; }
 .feed-row .chip { grid-column: 2; justify-self: start; } /* the chip sits under the name at every width, so a long name gets the whole column */
@@ -88,7 +89,8 @@ footer { margin-top: 22px; min-height: 44px; }
 .link-btn { border: 0; padding: 0 8px; text-decoration: underline; }
 .drawer-panel { padding-top: 24px; }
 html .drawer label { margin-top: 20px; } /* beats the look files' 14px (package F can drop theirs) */
-.request-box .hint { margin-bottom: 8px; }
+.request-box .hint { margin-bottom: 8px; padding-bottom: 12px; }
+@media (max-width: 480px) { html .feed-list { max-height: none; overflow-y: visible; } }
 .drawer .feed-head h3, .drawer .request-box h3 { font-size: 1.5rem; margin-bottom: 10px; }
 .owner-panel, .requests { display: block; }
 .owner-row { display: flex; gap: 10px; align-items: flex-end; }
@@ -118,6 +120,10 @@ html .drawer label { margin-top: 20px; } /* beats the look files' 14px (package 
 .feed-row .mod-actions .btn.small { min-width: 88px; padding: 0 11px; }
 .feed .owner-done, .feed .owner-error { margin: 10px 0 0; }
 .request-settings h2 { display: flex; align-items: center; gap: 10px; }
+.request-settings .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The tab above already says "Requests": the block is just the waiting count and the mode cards, with no rule or gap under the tabs. */
+html .drawer .request-settings { margin-top: 0; padding-top: 0; border-top: 0; }
+html .drawer .request-settings h2 { font-family: inherit; font-size: 1rem; font-weight: 800; letter-spacing: 0; text-transform: none; line-height: 1.2; margin-bottom: 12px; }
 
 /* ---------- smaller screens: sizes ---------- */
 @media (max-width: 999px) {
