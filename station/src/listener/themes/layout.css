@@ -28,6 +28,13 @@ header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; min
 .look-switch { margin: 0; padding: 0; border: 0; min-width: 0; display: inline-flex; align-items: center; gap: 6px; }
 .look-switch legend { float: left; padding: 0 6px 0 0; }
 .look-switch label { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-width: 3px; border-style: solid; cursor: pointer; }
+.settings-panel.compact { justify-content: space-between; display: grid; grid-template-columns: var(--select-cols, minmax(0, max-content) minmax(0, max-content) minmax(0, max-content)); gap: 4px; align-items: end; }
+.settings-panel.compact:not(:has(select[name=panel])) { --select-cols: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.settings-panel.compact:not(:has(select[name=panel])) select { width: 100%; }
+.select-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: var(--select-label, #fff); }
+.select-field span { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.select-field select { width: auto; min-width: 0; min-height: 44px; padding: 0 22px 0 2px; border: 3px solid var(--select-edge, #fff); border-radius: 6px; appearance: none; /* own 10px caret instead of the 22px native one: three selects must fit 320px */ background: linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 9px) 55% / 5px 5px no-repeat, linear-gradient(135deg, currentColor 50%, transparent 50%) calc(100% - 5px) 55% / 5px 5px no-repeat, var(--select-bg, #000); color: var(--select-ink, #fff); font: inherit; font-size: 1rem; font-weight: 700; }
+.select-field select:focus-visible { outline: 3px solid var(--select-label, #fff); outline-offset: 2px; }
 .look-switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .signin, .owner-badge { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
 .owner-badge { padding: 0 14px; text-decoration: none; }
@@ -153,7 +160,7 @@ footer { margin-top: 22px; min-height: 44px; }
   .settings-btn { width: 44px; padding: 0; justify-content: center; }
   .settings-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   header:has(.owner-badge) .wordmark { flex: 1 0 100%; }
-  .settings-panel { row-gap: 8px; padding: 8px 10px; }
+  .settings-panel.compact { row-gap: 8px; margin-inline: calc(-1 * var(--pad)); padding: 8px 10px; border-radius: 0; } /* full-bleed strip: three selects keep 16px text (no iOS focus zoom) and air before each caret */
   .settings-panel .look-switch { row-gap: 6px; }
   .look-switch label { padding: 0 8px; }
   .segmented { grid-template-columns: 1fr; }
@@ -181,11 +188,11 @@ html[data-layout="side"] {
   .drawer-tab[aria-expanded="true"] { right: var(--drawer-w); }
   .hint-bubble { position: fixed; z-index: 25; right: 8px; bottom: calc(50% + 130px); width: 230px; max-width: calc(100vw - 16px); }
   .hint-bubble::after { content: ""; position: absolute; right: 8px; bottom: -12px; border: 10px solid transparent; border-bottom: 0; border-top: 12px solid var(--hint-bg); }
-  .drawer { position: fixed; z-index: 20; top: 0; right: 0; bottom: 0; width: var(--drawer-w); max-width: 100vw; overflow-y: auto; border-left: 8px solid var(--drawer-edge); box-shadow: -20px 0 50px var(--drawer-shade); }
+  .drawer { position: fixed; overscroll-behavior: contain; z-index: 20; top: 0; right: 0; bottom: 0; width: var(--drawer-w); max-width: 100vw; overflow-y: auto; border-left: 8px solid var(--drawer-edge); box-shadow: -20px 0 50px var(--drawer-shade); }
 
   /* wide with the drawer open: one column so the player keeps its size beside the drawer */
   @media (min-width: 1000px) {
-    .shell.drawer-open { --pad: 8px; max-width: none; margin-left: 8px; margin-right: calc(var(--drawer-w) + 64px); } /* 64px clears the handle tab left of the drawer */
+    .shell.drawer-open { --pad: 8px; max-width: none; margin-left: max(8px, calc((100vw - 1240px) / 2)); margin-right: calc(var(--drawer-w) + 64px); } /* 64px clears the handle tab left of the drawer */
     .shell.drawer-open .player-stage { padding: 8px; }
     .shell.drawer-open main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
     .shell.drawer-open .titles, .shell.drawer-open .player-stage, .shell.drawer-open .up-next, .shell.drawer-open .play { grid-column: 1; }
@@ -209,8 +216,8 @@ html[data-layout="side"] {
 }
 
 /* =====================================================================================================
-   Stacked layout: one column in page flow, in DOM order: player, Play, now playing, up next, the tip, then requests
-   (box + feed) and, for the owner, Add song and Owner tools. No drawer, no fixed tab.
+   Stacked layout: in page flow, in DOM order: player, Play, now playing, up next, the tip, then requests (box + feed)
+   and, for the owner, Add song and Owner tools. One column on a phone; from 1000px Play sits beside the title. No drawer, no fixed tab.
    ===================================================================================================== */
 html[data-layout="stacked"] {
   --pad: 30px;
@@ -225,9 +232,17 @@ html[data-layout="stacked"] {
   .hint-bubble { position: relative; max-width: 340px; margin: 0 0 -12px; }
   .hint-bubble::after { content: ""; position: absolute; left: 28px; bottom: -12px; border: 10px solid transparent; border-bottom: 0; border-top: 12px solid var(--hint-bg); }
 
-  /* Play sits right under the player: the player gives up height (136px = Play and its gap) so Play is on the first screen */
+  /* the player gives up height (372px of other content; 140px more while Settings is open) so Play and the title are on the first screen; Play sits beside the title */
   @media (min-width: 1000px) {
     .player-stage { width: min(100%, max(384px, calc((100dvh - 372px) * 16 / 9 + 28px))); }
+    .shell:has(#settings-panel) .player-stage { width: min(100%, max(384px, calc((100dvh - 372px - 140px) * 16 / 9 + 28px))); }
+    /* the width is used: Play sits beside the title, so the song is on the first screen; the wide blocks span both columns */
+    main { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; align-items: center; }
+    .player-stage, .up-next, .hint-bubble, .drawer, .message { grid-column: 1 / -1; justify-self: stretch; }
+    .player-stage { justify-self: center; }
+    .play { grid-column: 1; }
+    .titles { grid-column: 2; }
+    main:not(:has(.play)) .titles { grid-column: 1 / -1; }
   }
 
   @media (max-width: 999px) {

@@ -157,7 +157,8 @@ const measure = (page) => page.evaluate(() => {
   const open = await page.locator("header").boundingBox();
   console.log(`header height @375x812: ${Math.round(open.height)}px with the menu open`);
   for (const [name, check1] of [["Stacked", "layout"], ["The Set", "look"], ["Afterglow", "look"], ["Cream", "panel"], ["Side", "layout"]]) {
-    await page.getByRole("radio", { name }).check({ force: true });
+    // Intentional (M6 B): at <= 480px the three groups are native selects, not radios.
+    await page.locator(`select[name=${check1}]`).selectOption({ label: name });
     const now = await page.evaluate(() => ({ name: document.querySelector("#req-name")?.value, link: document.querySelector("#req-link")?.value }));
     check(now.name === "Keeper" && now.link === "https://youtu.be/musicVid001", `typed request text survives choosing ${name} (${check1})`);
   }

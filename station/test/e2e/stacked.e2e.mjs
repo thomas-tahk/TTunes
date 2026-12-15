@@ -212,14 +212,17 @@ try {
     await keep.getByLabel("Your name").fill("Keeper");
     await keep.getByLabel("Song link").fill("https://youtu.be/musicVid001");
     await openSettings(keep);
-    await keep.getByRole("radio", { name: "Side" }).focus();
+    // Intentional (M6 B): at <= 480px Layout is a native select; keys are replaced by choosing the option.
+    const phoneSelect = w <= 480;
+    await (phoneSelect ? keep.locator("select[name=layout]") : keep.getByRole("radio", { name: "Side" })).focus();
     const before = await keep.evaluate(() => scrollY);
     for (const [key, to] of [["ArrowRight", "stacked"], ["ArrowLeft", "side"], ["ArrowRight", "stacked"]]) {
-      await keep.keyboard.press(key);
+      if (phoneSelect) await keep.locator("select[name=layout]").selectOption(to);
+      else await keep.keyboard.press(key);
       const now = await keep.evaluate(() => ({ layout: document.documentElement.dataset.layout, focus: document.activeElement?.getAttribute("name") + "=" + document.activeElement?.getAttribute("value"), y: scrollY, name: document.querySelector("#req-name")?.value, link: document.querySelector("#req-link")?.value }));
-      check(now.layout === to, `@${w}: ${key} switches to ${to}`);
+      check(now.layout === to, `@${w}: ${phoneSelect ? "choosing the option" : key} switches to ${to}`);
       check(now.name === "Keeper" && now.link === "https://youtu.be/musicVid001", `@${w}: typed name and link survive the switch to ${to}`);
-      check(now.focus === `layout=${to}`, `@${w}: focus stays on the Layout radio (${now.focus})`);
+      check(now.focus === (phoneSelect ? `layout=null` : `layout=${to}`), `@${w}: focus stays on the Layout ${phoneSelect ? "select" : "radio"} (${now.focus})`);
       check(now.y === before, `@${w}: the page did not scroll (${before} -> ${now.y})`);
     }
     await keep.context().close();
