@@ -88,9 +88,9 @@ Fonts load from Google Fonts with `display=swap`. `.song-indicator .clock` and `
 ## Layout
 
 - Player: always 16:9 with `min-height: 200px`. Desktop width is `min(100%, max(384px, (100dvh − 236px) × 16/9 + 28px))`. Phones get a full-bleed band. At 320px wide the 200px floor wins, giving 320×200 (1.6:1), a known exception.
-- Side desktop grid: `minmax(0,1fr) 340px` by rows `auto 1fr auto`. Player in column 1 spanning rows 1–2, Play at the top of column 2, titles below it, up next full width. The drawer is fixed at 520px on the right. With the drawer open, the shell collapses to one column.
+- Side desktop grid: `minmax(0,1fr) 340px` by rows `auto 1fr auto`. Player in column 1 spanning rows 1–2, Play at the top of column 2, titles below it, up next full width. The drawer is fixed at 520px on the right. With the drawer open, the shell collapses to one column and keeps its padding, so the player's left edge does not move.
 - Side phone (<1000px) order: player, Play, request bar, drawer, tip, titles, up next.
-- Stacked: player, Play, titles, up next, tip, requests. Desktop player width uses `100dvh − 372px` so Play fits under it.
+- Stacked: player, Play, titles, up next, tip, requests. From 1000px wide, Play sits beside the titles under the player, and the player width uses `100dvh − 372px` (140px less with Settings open) so both fit the first screen.
 - Padding is `--pad`: 30px desktop, 14px phone. Gaps are 24px desktop, 16px phone.
 
 ## Elevation & Depth
@@ -105,7 +105,7 @@ Fonts load from Google Fonts with `display=swap`. `.song-indicator .clock` and `
 
 ## Components
 
-- **Header**: wordmark, LIVE pill (static dot; The Set keeps its lamp glow), Settings button (gear-only below 480px) that opens an in-flow panel with Look, Layout and Panel segmented choices.
+- **Header**: wordmark, LIVE pill (static dot; The Set keeps its lamp glow), Settings button (gear-only below 480px) that opens an in-flow panel with Look, Layout and Panel choices: segmented buttons, or at ≤480px one full-bleed strip of selects (16px text, air before each caret).
 - **Player stage**: bezel, frame and the YouTube host. After Play, the song indicator appears under it: the real player state marker (On air / Paused / Buffering / Between songs / Waiting), a progress bar and a clock. Before Play, and in loading, error and off-air, the same band is never empty: "Press Play to tune in" / "Tuning in" / "No signal" / "Off air". Loading shows the frame everywhere; error and off-air only on Side (Stacked keeps the recovery button above the fold).
 - **Play**: one large round button, hidden once pressed.
 - **Titles**: a "Now playing" label above the h1.

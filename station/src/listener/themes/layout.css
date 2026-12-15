@@ -192,8 +192,7 @@ html[data-layout="side"] {
 
   /* wide with the drawer open: one column so the player keeps its size beside the drawer */
   @media (min-width: 1000px) {
-    .shell.drawer-open { --pad: 8px; max-width: none; margin-left: max(8px, calc((100vw - 1240px) / 2)); margin-right: calc(var(--drawer-w) + 64px); } /* 64px clears the handle tab left of the drawer */
-    .shell.drawer-open .player-stage { padding: 8px; }
+    .shell.drawer-open { max-width: none; margin-left: max(0px, calc((100vw - 1240px) / 2)); margin-right: calc(var(--drawer-w) + 64px); } /* 64px clears the handle tab left of the drawer */
     .shell.drawer-open main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
     .shell.drawer-open .titles, .shell.drawer-open .player-stage, .shell.drawer-open .up-next, .shell.drawer-open .play { grid-column: 1; }
     .shell.drawer-open .player-stage { grid-row: 1; }
@@ -201,6 +200,11 @@ html[data-layout="side"] {
     .shell.drawer-open .titles { grid-row: 3; }
     .shell.drawer-open .up-next { grid-row: 4; }
     .shell.drawer-open .message { grid-column: 1; grid-row: 2; }
+  }
+  /* 1000–1099px: only tighter padding keeps a true 16:9 player beside the drawer, so the edge moves here and nowhere wider */
+  @media (min-width: 1000px) and (max-width: 1099px) {
+    .shell.drawer-open { --pad: 8px; margin-left: 8px; }
+    .shell.drawer-open .player-stage { padding: 8px; }
   }
 
   @media (max-width: 999px) {

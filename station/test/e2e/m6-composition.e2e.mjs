@@ -1,5 +1,5 @@
 // M6 package B: the song is on the first screen in every layout; Settings never pushes Play off it; Stacked desk uses its width;
-// the drawer does not move the page's left edge. Run from station/ with a FRESH local database (see README "Tests").
+// the drawer does not move the player's left edge. Run from station/ with a FRESH local database (see README "Tests").
 // Optional: SHOTS_DIR=<dir/> (trailing slash) writes the screenshots.
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
@@ -125,18 +125,18 @@ try {
     check(bad.length === 0 && (await playBottom(page)) <= 667, `${look}-${layout}-375x667 settings: G1-G3 ${bad.join("; ")}`);
     await ctx.close();
   }
-  // Drawer open/close at 1280 does not move the shell's left edge.
-  for (const look of ["afterglow", "theset"]) {
-    const { page, ctx } = await open(look, "side", [1280, 800]);
-    const left = () => page.evaluate(() => document.querySelector(".shell").getBoundingClientRect().left);
+  // Drawer open/close does not move the player's left edge (review: --pad 30->8 shifted it 28px at 1280; the shell moved at 1100/1240).
+  for (const look of ["afterglow", "theset"]) for (const w of [1100, 1240, 1280]) {
+    const { page, ctx } = await open(look, "side", [w, 800]);
+    const left = () => page.evaluate(() => document.querySelector(".player-host").getBoundingClientRect().left);
     const before = await left();
     await openDrawer(page);
     await page.waitForTimeout(300);
-    await shot(page, `${look}-side-desk-drawer`);
-    check(Math.abs((await left()) - before) <= 1, `${look} drawer open: .shell left edge stays at ${Math.round(before)}`);
+    if (w === 1280) await shot(page, `${look}-side-desk-drawer`);
+    check(Math.abs((await left()) - before) <= 1, `${look} ${w} drawer open: player left edge stays at ${Math.round(before)} (now ${Math.round(await left())})`);
     await page.getByRole("button", { name: /^(Request a song|Requests)$/ }).click();
     await page.waitForTimeout(300);
-    check(Math.abs((await left()) - before) <= 1, `${look} drawer closed: .shell left edge stays`);
+    check(Math.abs((await left()) - before) <= 1, `${look} ${w} drawer closed: player left edge stays`);
     await ctx.close();
   }
   console.log("E2E PASS");
