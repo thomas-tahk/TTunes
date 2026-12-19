@@ -169,7 +169,7 @@ try {
   }
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.getByRole("button", { name: "Request a song", exact: true }).click();
-  await page.getByRole("heading", { name: "Queue & requests" }).waitFor();
+  await page.getByRole("heading", { name: "Request a song" }).waitFor();
   await page.getByTestId("feed-row").first().waitFor();
   check((await page.getByTestId("feed-row").count()) === 2, "both request slips render in the drawer");
   await shot(page, "listener-drawer-1280", 1280, 800);

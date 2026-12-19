@@ -2,6 +2,7 @@
 // Run from station/ with a FRESH local database (see README "Tests"):
 //   DATABASE_URL=postgres://ttunes:ttunes@localhost:55432/<name> SHOTS_DIR=<dir/> node test/e2e/m6-drawer.e2e.mjs
 import { spawn } from "node:child_process";
+import { createServer } from "node:http";
 import { mkdirSync } from "node:fs";
 import { SignJWT } from "jose";
 import pg from "pg";
@@ -20,7 +21,14 @@ if (!DB_URL || !/^postgres:\/\/[^/]*(localhost|127\.0\.0\.1)/.test(DB_URL) || /t
 const NAME = "Jonathan Featherstonehaugh-Smy"; // 30 characters, the longest a name can be
 const TITLE = "A Very Long Song Title for Long Evenings by the Sea (Remastered Deluxe Anniversary Edition) 1999 Liv"; // 100 characters
 check(NAME.length === 30 && TITLE.length === 100, "seeded name is 30 characters and title is 100");
-const env = { ...process.env, DATABASE_URL: DB_URL, SESSION_SECRET: "e2e-secret-e2e-secret-e2e-secret-0123", YOUTUBE_API_KEY: "stub", YOUTUBE_API_BASE_URL: "http://127.0.0.1:1/youtube/v3" };
+// A local YouTube stub so the owner can look a link up and get a real song card.
+const youtubeStub = createServer((req, res) => {
+  const ids = (new URL(req.url, "http://x").searchParams.get("id") ?? "").split(",");
+  res.setHeader("Content-Type", "application/json");
+  res.end(JSON.stringify({ items: ids.filter((id) => id === "stubVid0001").map((id) => ({ id, snippet: { title: "Stub Song", categoryId: "10", channelTitle: "Chan" }, contentDetails: { duration: "PT3M" }, status: { embeddable: true } })) }));
+});
+await new Promise((r) => youtubeStub.listen(0, "127.0.0.1", r));
+const env = { ...process.env, DATABASE_URL: DB_URL, SESSION_SECRET: "e2e-secret-e2e-secret-e2e-secret-0123", YOUTUBE_API_KEY: "stub", YOUTUBE_API_BASE_URL: `http://127.0.0.1:${youtubeStub.address().port}/youtube/v3` };
 await new Promise((ok, bad) => spawn("npm", ["run", "db:migrate"], { env, stdio: "ignore" }).on("exit", (c) => (c === 0 ? ok() : bad(new Error("migrate failed")))));
 const db = new pg.Pool({ connectionString: DB_URL });
 await db.query("truncate queue, station_state, play_history, activity_log, songs, requests, request_attempts cascade");
@@ -37,10 +45,11 @@ const ownerToken = await new SignJWT({ ver }).setProtectedHeader({ alg: "HS256" 
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 const errors = [];
 
-const open = async ({ look, layout, w, h, owner }) => {
+const open = async ({ look, layout, w, h, owner, panel }) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
   if (owner) await ctx.addCookies([{ name: "ttunes_session", value: ownerToken, url: BASE, httpOnly: true }]);
   await ctx.addInitScript(([l, k]) => { localStorage.setItem("ttunes.look", l); localStorage.setItem("ttunes.layout", k); }, [look, layout]);
+  if (panel) await ctx.addInitScript((p) => localStorage.setItem("ttunes.panel", p), panel);
   await ctx.route("https://i.ytimg.com/**", (route) => route.fulfill({ contentType: "image/png", body: PIXEL }));
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -93,6 +102,8 @@ try {
         const next = [...document.querySelectorAll("#drawer h2, #drawer h3, #drawer label")].filter((e) => !e.closest(".drawer-head") && e.offsetParent).map((e) => e.getBoundingClientRect().top - head.bottom).filter((d) => d >= 0);
         return Math.min(...next);
       });
+      const labelMargin = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#drawer label")).marginTop));
+      check(labelMargin >= 20, `${label}: drawer labels have a computed top margin of ${labelMargin}px (>= 20)`);
       check(gap >= 20, `${label}: drawer head to the next heading or label is ${Math.round(gap)}px (>= 20)`);
       check(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), `${label}: no horizontal scroll`);
       await page.screenshot({ path: `${SHOTS}${look}-side-${tag}-drawer.png`, fullPage: true });
@@ -110,7 +121,6 @@ try {
       check(order.h2 === "Queue & requests", `${who}: drawer heading stays "Queue & requests"`);
       check(order.feedHead === 0, `${who}: no feed heading or Open chip for the owner`);
       check(order.boxHead === "Request a song", `${who}: request form has its own "Request a song" heading`);
-      console.log("DBG", JSON.stringify(await owner.evaluate(() => { const r = document.querySelector(".request-settings"); const h = r.querySelector("h2"); const c = getComputedStyle(r); return { bt: c.borderTopWidth, mt: c.marginTop, pt: c.paddingTop, fs: getComputedStyle(h).fontSize, ff: getComputedStyle(h).fontFamily.slice(0, 20), cls: r.className }; })));
       if (w === 320) {
         const f = await rowsFit(owner);
         check(f.out === 0 && !f.scrolls, `${who}: every feed row is inside the list (${f.out} cut off, scrolls ${f.scrolls})`);
@@ -129,20 +139,23 @@ try {
     await stacked.screenshot({ path: `${SHOTS}${look}-stacked-desk.png`, fullPage: true });
     await stacked.context().close();
   }
-  // Cream panel: the song-card ghost button (Add to queue) is readable at rest. A card needs YouTube, so the same markup is placed in the real drawer and its computed colours read.
+  // Cream panel: the song card's ghost button (Add to queue) is readable at rest, on a real card the owner opens from a pasted link.
   {
-    const page = await open({ look: "afterglow", layout: "side", w: 1280, h: 800, owner: true });
-    await page.evaluate(() => { localStorage.setItem("ttunes.panel", "cream"); document.documentElement.dataset.panel = "cream"; });
-    const ratio = await page.evaluate(() => {
-      const body = document.createElement("div"); body.className = "song-card-body";
-      body.innerHTML = '<button type="button" class="btn small ghost">Add to queue</button>';
-      document.querySelector("#drawer").append(body);
+    const page = await open({ look: "afterglow", layout: "side", w: 1280, h: 800, owner: true, panel: "cream" });
+    await page.getByRole("tab", { name: "Add song", exact: true }).click();
+    await page.getByLabel("YouTube link").fill("https://youtu.be/stubVid0001");
+    await page.getByRole("button", { name: "Look up" }).click();
+    await page.getByTestId("preview").waitFor();
+    const ghost = page.getByTestId("preview").getByRole("button", { name: "Add to queue" });
+    await ghost.waitFor();
+    const ratio = await ghost.evaluate((btn) => {
       const lum = (c) => { const scale = c.startsWith("color(") ? 255 : 1; const [r, g, b] = c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => v * scale).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-      const fg = getComputedStyle(body.firstChild).color, bg = getComputedStyle(body).backgroundColor;
+      const fg = getComputedStyle(btn).color, bg = getComputedStyle(btn.closest(".song-card-body")).backgroundColor;
       const [hi, lo] = [lum(fg), lum(bg)].sort((x, y) => y - x);
       return { fg, bg, ratio: (hi + 0.05) / (lo + 0.05) };
     });
-    check(ratio.ratio >= 4.5, `cream panel: song-card ghost button ${ratio.fg} on ${ratio.bg} is ${ratio.ratio.toFixed(2)}:1 (>= 4.5)`);
+    check(ratio.ratio >= 4.5, `cream panel: real song card "Add to queue" ${ratio.fg} on ${ratio.bg} is ${ratio.ratio.toFixed(2)}:1 (>= 4.5)`);
+    await page.screenshot({ path: `${SHOTS}afterglow-cream-song-card.png` });
     await page.context().close();
   }
   check(errors.length === 0, `no console errors (${errors.join(" | ")})`);
@@ -150,5 +163,6 @@ try {
 } finally {
   await browser.close();
   server.kill();
+  youtubeStub.close();
   await db.end();
 }

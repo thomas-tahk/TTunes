@@ -106,7 +106,7 @@ html[data-look="theset"] {
   .feed-len { font-variant-numeric: tabular-nums; }
   .btn.small { min-height: 48px; min-width: 96px; padding: 0 15px; font-size: 1.1rem; }
   .requests { display: flex; flex-direction: column; gap: 28px; }
-  .drawer label { display: block; margin: 14px 0 8px; font-size: 1rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .drawer label { display: block; margin: 20px 0 8px; font-size: 1rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
   .drawer input, .drawer textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 3px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); font-size: 1.2rem; font-weight: 500; resize: vertical; }
   .drawer input::placeholder { color: var(--ink-soft); opacity: 1; }
   .owner-row input { flex: 1; width: auto; min-width: 0; }

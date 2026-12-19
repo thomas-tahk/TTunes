@@ -141,7 +141,7 @@ export function App() {
             ) : (
               <>
                 {boxMode !== "off" && <RequestBox mine={mine} mode={boxMode} onPosted={posted} />}
-                <RequestFeed feed={feed} retry={() => void reloadFeed()} />
+                <RequestFeed feed={feed} retry={() => void reloadFeed()} titled={boxMode !== "off"} />
               </>
             )}
           </div>

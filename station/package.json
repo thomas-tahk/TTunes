@@ -27,6 +27,7 @@
     "e2e:layout": "npm run sync:shared && node test/e2e/layout.e2e.mjs",
     "e2e:m6-motion": "npm run sync:shared && node test/e2e/m6-motion.e2e.mjs",
     "e2e:stacked": "npm run sync:shared && node test/e2e/stacked.e2e.mjs",
+    "e2e:m6-drawer": "npm run sync:shared && node test/e2e/m6-drawer.e2e.mjs",
     "e2e:settings": "npm run sync:shared && node test/e2e/settings.e2e.mjs",
     "e2e:m6-finish": "npm run sync:shared && node test/e2e/m6-finish.e2e.mjs",
     "e2e:m6-states": "npm run sync:shared && node test/e2e/m6-states.e2e.mjs",

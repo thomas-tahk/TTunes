@@ -44,13 +44,14 @@ function Row({ item, moderation }: { item: FeedItem; moderation?: Moderation }) 
   );
 }
 
-export function RequestFeed({ feed, retry, moderation }: { feed: FeedState; retry: () => void; moderation?: Moderation }) {
+/** `titled` false: the drawer heading already reads "Requests" (listener, requests off), so the list drops its own. */
+export function RequestFeed({ feed, retry, moderation, titled = true }: { feed: FeedState; retry: () => void; moderation?: Moderation; titled?: boolean }) {
   return (
-    <section className="feed" aria-labelledby={moderation ? "request-settings-h" : "feed-h"}>
+    <section className="feed" aria-labelledby={moderation ? "request-settings-h" : titled ? "feed-h" : "drawer-h"}>
       {/* The owner's settings block above already names this list and shows the mode. */}
       {!moderation && (
         <div className="feed-head">
-          <h3 id="feed-h">Requests</h3>
+          {titled ? <h3 id="feed-h">Requests</h3> : <span />}
           {feed.status === "ready" && <span className={`chip mode-${feed.mode}`} data-testid="mode-chip">{MODE_LABEL[feed.mode]}</span>}
         </div>
       )}
