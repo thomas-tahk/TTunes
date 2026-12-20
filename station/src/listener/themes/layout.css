@@ -89,7 +89,7 @@ footer { margin-top: 22px; min-height: 44px; }
 .link-btn { border: 0; padding: 0 8px; text-decoration: underline; }
 .drawer-panel { padding-top: 24px; }
 .request-box .hint { margin-bottom: 8px; }
-@media (max-width: 480px) { html .feed-list { max-height: none; overflow-y: visible; } }
+@media (max-width: 480px) { html .feed-list { max-height: none; overflow-y: visible; overflow-x: clip; } }
 html[data-look] .drawer .feed-head h3, html[data-look] .drawer .request-box h3 { font-size: 1.5rem; margin-bottom: 10px; } /* the look files scope their .drawer h3 { margin: 0 } under html[data-look] */
 .owner-panel, .requests { display: block; }
 .owner-row { display: flex; gap: 10px; align-items: flex-end; }

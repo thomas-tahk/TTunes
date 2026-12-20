@@ -144,6 +144,7 @@ try {
   check(true, "A hears its own request playing too");
   await playerClear(b, "desktop");
   await b.setViewportSize({ width: 375, height: 812 });
+  await b.waitForTimeout(600); // the drawer eases to its phone width (motion.css); measure after it settles
   await playerClear(b, "phone");
   await shot(b, "playing");
 
