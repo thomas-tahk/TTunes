@@ -172,7 +172,7 @@ try {
     await page.context().close();
   }
   // Deciding one of several waiting requests, above a long history: the next one to decide stays on screen.
-  await db.query("insert into requests (video_id, title, duration_sec, name, status, listener_id, created_at) select 'moreWait00' || g, 'Waiting ' || g, 900, 'Waiter ' || g, 'waiting', 'w' || g, now() - interval '20 minutes' from generate_series(1, 6) g");
+  await db.query("insert into requests (video_id, title, duration_sec, name, status, listener_id, created_at) select 'moreWait0' || lpad(g::text, 2, '0'), 'Waiting ' || g, 900, 'Waiter ' || g, 'waiting', 'w' || g, now() - interval '20 minutes' from generate_series(1, 12) g");
   await db.query("insert into requests (video_id, title, duration_sec, name, status, listener_id) select 'playedVid' || g, 'Old ' || g, 200, 'Past ' || g, 'played', 'p' || g from generate_series(10, 24) g");
   for (const look of ["afterglow", "theset"]) for (const [w, h] of [[390, 844], [1280, 800]]) {
     const page = await open({ look, layout: "side", w, h, owner: true });
@@ -188,17 +188,26 @@ try {
     await openDrawer(page, "Requests");
     const top = await page.getByTestId("feed-row").first().locator(".chip").textContent();
     check(top === "Waiting for approval", `${look} @${w}: reopened, the list starts with a waiting request (${top})`);
+    await rowOf(names[1]).getByRole("button", { name: /^Approve/ }).click();
+    await rowOf(names[1]).locator(".status-waiting").waitFor({ state: "detached" });
+    await openDrawer(page, "Add song");
+    await openDrawer(page, "Requests");
+    const back = await page.getByTestId("feed-row").first().locator(".chip").textContent();
+    check(back === "Waiting for approval", `${look} @${w}: back from Add song, the list starts with a waiting request (${back})`);
     await page.context().close();
   }
   // Stacked never closes its list: coming back to the browser tab starts the order over.
   {
     const page = await open({ look: "afterglow", layout: "stacked", w: 1280, h: 800, owner: true });
     const first = page.getByTestId("feed-row").first();
+    const tabHidden = (hidden) => page.evaluate((h) => { Object.defineProperty(document, "hidden", { configurable: true, get: () => h }); document.dispatchEvent(new Event("visibilitychange")); }, hidden);
+    // decided while the tab is away, as from another device
+    await tabHidden(true);
     await first.getByRole("button", { name: /^Deny/ }).click();
     await first.locator(".status-denied").waitFor();
-    await page.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => true }); document.dispatchEvent(new Event("visibilitychange")); delete document.hidden; });
+    await tabHidden(false);
     await page.waitForTimeout(100);
-    check((await first.locator(".chip").textContent()) === "Waiting for approval", "stacked: after leaving the browser tab, the list starts with a waiting request");
+    check((await first.locator(".chip").textContent()) === "Waiting for approval", "stacked: back in the browser tab, the list starts with a waiting request");
     await page.context().close();
   }
   // The count is unknown until the list loads, so a failed load never claims "0 waiting".

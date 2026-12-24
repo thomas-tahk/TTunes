@@ -103,15 +103,7 @@ export function App() {
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("requests");
   const [layout, setLayout] = useState<Layout>(readLayout);
   const stacked = layout === "stacked";
-  const [drawerSlides, setDrawerSlides] = useState(false);
-  const toggleDrawer = useCallback(() => {
-    setDrawerSlides(true);
-    setDrawerOpen((open) => !open);
-  }, []);
-  const changeLayout = (next: Layout) => {
-    setDrawerSlides(false);
-    setLayout(next);
-  };
+  const toggleDrawer = useCallback(() => setDrawerOpen((open) => !open), []);
   const ownerState = useOwner();
   const owner = ownerState === "owner";
   const [waitingOnRequest, setWaitingOnRequest] = useState(false); // mirrors `mine`, which needs the station's view first
@@ -137,7 +129,7 @@ export function App() {
   // Stacked: the same pieces in page flow, the tip right above the request box, every section shown (no tabs).
   const shownTab = stacked ? "all" : drawerTab;
   const drawer = (
-      <Drawer label={boxMode === "off" ? "Requests" : "Request a song"} open={drawerOpen && !stacked} owner={owner} tab={shownTab} stacked={stacked} slide={drawerSlides} onTab={setDrawerTab} onToggle={toggleDrawer}>
+      <Drawer label={boxMode === "off" ? "Requests" : "Request a song"} open={drawerOpen && !stacked} owner={owner} tab={shownTab} stacked={stacked} onTab={setDrawerTab} onToggle={toggleDrawer}>
         <DrawerPanel id="requests" tab={owner ? shownTab : "requests"} owner={owner}>
           <div className="requests">
             {owner && <RequestSettings feed={ownerRequests.feed} onMode={(mode) => void ownerRequests.setMode(mode)} onReload={() => void ownerRequests.reload()} />}
@@ -219,7 +211,7 @@ export function App() {
           <span className="on-air off">Off air</span>
         )}
         {owner && <SignInLink owner />}
-        <SettingsMenu layout={layout} onLayout={changeLayout} />
+        <SettingsMenu layout={layout} onLayout={setLayout} />
       </header>
       <main>{body}</main>
       <footer>{ownerState === "listener" && <SignInLink owner={false} />}</footer>

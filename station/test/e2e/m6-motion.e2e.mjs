@@ -189,13 +189,13 @@ try {
   await page.locator(".drawer-tab").click(); // close again
   await page.waitForTimeout(400);
 
-  // a layout switch must not slide the drawer: Stacked -> Side shows it hidden at once
+  // Stacked -> Side with the drawer closed: hidden at once
   await page.evaluate(() => localStorage.setItem("ttunes.layout", "stacked"));
   await page.reload(); await page.getByTestId("now-title").waitFor();
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("radio", { name: "Side", exact: true }).check({ force: true });
   await page.waitForTimeout(30);
-  check(!(await page.locator(".drawer").isVisible()), "Stacked -> Side: drawer is hidden at once, no slide-out");
+  check(!(await page.locator(".drawer").isVisible()), "Stacked -> Side: drawer is hidden at once");
   check(errors.length === 0, `no console errors (${errors.join(" | ")})`);
   await ctx.close();
 

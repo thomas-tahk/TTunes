@@ -49,11 +49,11 @@ html[data-look="theset"] .btn.play:not(:disabled):not([aria-disabled="true"]):ac
   html[data-look] .drawer-tab, html[data-look] .seg, html[data-look] .look-switch label { transition: padding 120ms ease-out, box-shadow 120ms, background-color 120ms; }
 
   /* the drawer slides in from the right when the user opens it (wide Side layout only; on a phone it is in the page flow). It closes at
-     once: the player widens into that space straight away, and nothing may cover it. Drawer.tsx sets data-slide on a user toggle and clears it on a layout switch, which shows or hides the drawer without a slide. */
+     once: the player widens into that space straight away, and nothing may cover it. */
   @media (min-width: 1000px) {
-    html[data-layout="side"] .drawer[data-slide] { transition: transform 260ms cubic-bezier(.32, .72, 0, 1); }
+    html[data-layout="side"] .drawer { transition: transform 260ms cubic-bezier(.32, .72, 0, 1); }
     html[data-layout="side"] .drawer-tab[aria-expanded="true"] { transition: right 260ms cubic-bezier(.32, .72, 0, 1), padding 120ms ease-out, box-shadow 120ms; }
-    @starting-style { html[data-layout="side"] .drawer[data-slide]:not([hidden]) { transform: translateX(100%); } }
+    @starting-style { html[data-layout="side"] .drawer:not([hidden]) { transform: translateX(100%); } }
   }
 }
 
