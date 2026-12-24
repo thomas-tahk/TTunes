@@ -179,7 +179,6 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
   .drawer-head h2 { font-size: 2.3rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .on-air i { animation: none !important; }
   & { transition: none; }
 }
 }

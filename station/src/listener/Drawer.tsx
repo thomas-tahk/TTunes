@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 export type DrawerTab = "requests" | "add" | "tools";
 /** "all": the Stacked layout shows every section in the page, so nothing is a tab. */
@@ -15,6 +15,8 @@ interface Props {
   owner: boolean;
   tab: DrawerView;
   stacked?: boolean;
+  /** Slide in (motion.css): only when the user opened it, not when a layout switch shows it. */
+  slide: boolean;
   onTab: (tab: DrawerTab) => void;
   onToggle: () => void;
   label: string;
@@ -22,22 +24,11 @@ interface Props {
 }
 
 /** One tab opens one drawer. Wide screens: it slides in from the right beside the player. Phones: it opens below the player, which stays on screen. */
-export function Drawer({ open, owner, tab, stacked, onTab, onToggle, label, children }: Props) {
+export function Drawer({ open, owner, tab, stacked, slide, onTab, onToggle, label, children }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
   const wasStacked = useRef(stacked);
-  // The slide (motion.css) is for the user's own open, not for a layout switch that shows the drawer.
-  const [slide, setSlide] = useState(false);
-  const [layoutSeen, setLayoutSeen] = useState(stacked);
-  if (layoutSeen !== stacked) {
-    setLayoutSeen(stacked);
-    setSlide(false);
-  }
-  const toggle = () => {
-    setSlide(true);
-    onToggle();
-  };
 
   useEffect(() => {
     // Switching layout opens or hides the drawer without the user asking: leave focus and scroll where they are.
@@ -59,9 +50,7 @@ export function Drawer({ open, owner, tab, stacked, onTab, onToggle, label, chil
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setSlide(true);
-      onToggle();
+      if (e.key === "Escape") onToggle();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -79,7 +68,7 @@ export function Drawer({ open, owner, tab, stacked, onTab, onToggle, label, chil
 
   return (
     <>
-      {!stacked && <button ref={opener} type="button" className="drawer-tab" aria-expanded={open} aria-controls="drawer" onClick={toggle}>
+      {!stacked && <button ref={opener} type="button" className="drawer-tab" aria-expanded={open} aria-controls="drawer" onClick={onToggle}>
         <span>{label}</span>
       </button>}
       <aside id="drawer" className="drawer" data-slide={slide || undefined} aria-label="Queue and requests" hidden={!open && !stacked}>
@@ -88,7 +77,7 @@ export function Drawer({ open, owner, tab, stacked, onTab, onToggle, label, chil
             {owner ? "Queue & requests" : label}
           </h2>
           {!stacked && (
-            <button type="button" className="drawer-close" onClick={toggle}>
+            <button type="button" className="drawer-close" onClick={onToggle}>
               Close
             </button>
           )}

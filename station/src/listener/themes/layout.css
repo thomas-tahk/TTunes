@@ -173,8 +173,6 @@ html[data-look] .drawer .owner-controls.request-settings h2 { font-family: inher
   .settings-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   header:has(.owner-badge) .wordmark { flex: 1 0 100%; }
   .settings-panel.compact { row-gap: 8px; margin-inline: calc(-1 * var(--pad)); padding: 8px 10px; border-radius: 0; } /* full-bleed strip: three selects keep 16px text (no iOS focus zoom) and air before each caret */
-  .settings-panel .look-switch { row-gap: 6px; }
-  .look-switch label { padding: 0 8px; }
   .segmented { grid-template-columns: 1fr; }
 }
 

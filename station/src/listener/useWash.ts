@@ -19,8 +19,8 @@ const setPageWash = (wash: Wash) => {
   style.setProperty("--wash-deep", wash.deep);
 };
 
-/** Background colours for the song with this id; the fixed magenta/orange/violet look whenever anything goes wrong. */
-export function useWash(videoId: string | undefined): Wash {
+/** Paints the page in colours for the song with this id; the fixed magenta/orange/violet look whenever anything goes wrong. */
+export function useWash(videoId: string | undefined): void {
   const [wash, setWash] = useState<Wash>(FALLBACK_WASH);
   useEffect(() => {
     if (!videoId) return setWash(FALLBACK_WASH);
@@ -41,5 +41,4 @@ export function useWash(videoId: string | undefined): Wash {
     };
   }, [videoId]);
   useEffect(() => setPageWash(wash), [wash]); // the whole page, frame included, wears the wash
-  return wash;
 }
