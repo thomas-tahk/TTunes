@@ -1,8 +1,10 @@
+import type { Choice } from "./ChoiceField.tsx";
+
 export type Panel = "dark" | "black" | "frosted" | "cream" | "yellow";
 export const PANEL_KEY = "ttunes.panel";
-export const PANELS: { id: Panel; label: string }[] = [
-  { id: "dark", label: "Dark tinted" },
-  { id: "black", label: "Neutral black" },
+export const PANELS: Choice<Panel>[] = [
+  { id: "dark", label: "Dark tinted", short: "Dark" },
+  { id: "black", label: "Neutral black", short: "Black" },
   { id: "frosted", label: "Frosted" },
   { id: "cream", label: "Cream" },
   { id: "yellow", label: "Yellow" },

@@ -1,20 +1,12 @@
+import { ChoiceField } from "./ChoiceField.tsx";
 import { applyPanel, type Panel, PANELS } from "./panel.ts";
 
-/** Per-browser choice of the Afterglow panel colour; same radio pattern as the Look and Layout switches. */
-export function PanelSwitch({ panel, onChange }: { panel: Panel; onChange: (next: Panel) => void }) {
+
+/** Per-browser choice of the Afterglow panel colour. */
+export function PanelSwitch({ panel, onChange, compact }: { panel: Panel; onChange: (next: Panel) => void; compact?: boolean }) {
   const choose = (next: Panel) => {
     onChange(next);
     applyPanel(next);
   };
-  return (
-    <fieldset className="look-switch panel-switch">
-      <legend>Panel</legend>
-      {PANELS.map((p) => (
-        <label key={p.id} className={panel === p.id ? "on" : undefined}>
-          <input type="radio" name="panel" value={p.id} checked={panel === p.id} onChange={() => choose(p.id)} />
-          <span>{p.label}</span>
-        </label>
-      ))}
-    </fieldset>
-  );
+  return <ChoiceField legend="Panel" name="panel" options={PANELS} value={panel} onChange={choose} compact={compact} />;
 }

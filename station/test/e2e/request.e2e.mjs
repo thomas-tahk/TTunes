@@ -144,6 +144,7 @@ try {
   check(true, "A hears its own request playing too");
   await playerClear(b, "desktop");
   await b.setViewportSize({ width: 375, height: 812 });
+  await b.waitForTimeout(600); // the drawer eases to its phone width (motion.css); measure after it settles
   await playerClear(b, "phone");
   await shot(b, "playing");
 
@@ -217,7 +218,7 @@ try {
       return { n: rows.length, min: Math.min(...rows.map((r) => r.getBoundingClientRect().height)), scrolls: list.scrollHeight > list.clientHeight + 10, overlap };
     });
     check(m.n === 30 && m.min > 40, `${w}px: 30 rows, shortest is ${Math.round(m.min)}px (> 40)`);
-    check(m.scrolls, `${w}px: full feed scrolls inside its box`);
+    check(m.scrolls === (w > 480), `${w}px: full feed ${w > 480 ? "scrolls inside its box" : "grows to its content, no inner scroll (#58: nothing cut off on phones)"}`);
     check(!m.overlap, `${w}px: status chip does not overlap the dedication`);
     await shot(b, `full-${w}`);
   }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type Moderation, ModerationActions } from "./ModerationActions.tsx";
 import { minutes } from "./ownerFetch.ts";
 import type { Action } from "./useOwnerRequests.ts";
@@ -13,6 +13,25 @@ const STATUS_LABEL: Record<RequestStatus, string> = {
   expired: "Expired",
   denied: "Denied",
 };
+
+/** Owner view: requests waiting for a decision lead; order is otherwise kept.
+ *  One decided while this list is open keeps its place, so the next one to decide stays beside it.
+ *  Coming back to the browser tab starts over: Stacked never closes the list, so that is its only "reopen". */
+function useWaitingFirst(items: FeedItem[]) {
+  const led = useRef(new Set<number>());
+  const [, reorder] = useState(0);
+  useEffect(() => {
+    const startOver = () => {
+      if (document.hidden) return;
+      led.current.clear();
+      reorder((n) => n + 1);
+    };
+    document.addEventListener("visibilitychange", startOver);
+    return () => document.removeEventListener("visibilitychange", startOver);
+  }, []);
+  for (const item of items) if (item.status === "waiting") led.current.add(item.id);
+  return [...items.filter((i) => led.current.has(i.id)), ...items.filter((i) => !led.current.has(i.id))];
+}
 
 function Row({ item, moderation }: { item: FeedItem; moderation?: Moderation }) {
   const li = useRef<HTMLLIElement>(null);
@@ -41,13 +60,19 @@ function Row({ item, moderation }: { item: FeedItem; moderation?: Moderation }) 
   );
 }
 
-export function RequestFeed({ feed, retry, moderation }: { feed: FeedState; retry: () => void; moderation?: Moderation }) {
+/** `titled` false: the drawer heading already reads "Requests" (listener, requests off), so the list drops its own. */
+export function RequestFeed({ feed, retry, moderation, titled = true }: { feed: FeedState; retry: () => void; moderation?: Moderation; titled?: boolean }) {
+  const requests = feed.status === "ready" ? feed.requests : [];
+  const ownerOrder = useWaitingFirst(requests);
   return (
-    <section className="feed" aria-labelledby="feed-h">
-      <div className="feed-head">
-        <h2 id="feed-h">Requests</h2>
-        {feed.status === "ready" && <span className={`chip mode-${feed.mode}`} data-testid="mode-chip">{MODE_LABEL[feed.mode]}</span>}
-      </div>
+    <section className="feed" aria-labelledby={moderation ? "request-settings-h" : titled ? "feed-h" : "drawer-h"}>
+      {/* The owner's settings block above already names this list and shows the mode. */}
+      {!moderation && (
+        <div className="feed-head">
+          {titled ? <h3 id="feed-h">Requests</h3> : <span />}
+          {feed.status === "ready" && <span className={`chip mode-${feed.mode}`} data-testid="mode-chip">{MODE_LABEL[feed.mode]}</span>}
+        </div>
+      )}
       {moderation?.note && (
         <p className={moderation.note.error ? "owner-error" : "owner-done"} role="status" data-testid="mod-note">
           {moderation.note.text}
@@ -60,10 +85,10 @@ export function RequestFeed({ feed, retry, moderation }: { feed: FeedState; retr
           <button type="button" className="btn small ghost" onClick={retry}>Try again</button>
         </div>
       )}
-      {feed.status === "ready" && feed.requests.length === 0 && <p className="feed-note">No requests yet. Be the first.</p>}
-      {feed.status === "ready" && feed.requests.length > 0 && (
+      {feed.status === "ready" && requests.length === 0 && <p className="feed-note">No requests yet. Be the first.</p>}
+      {requests.length > 0 && (
         <ul className="feed-list" data-testid="feed">
-          {feed.requests.map((item) => <Row key={item.id} item={item} moderation={moderation} />)}
+          {(moderation ? ownerOrder : requests).map((item) => <Row key={item.id} item={item} moderation={moderation} />)}
         </ul>
       )}
     </section>

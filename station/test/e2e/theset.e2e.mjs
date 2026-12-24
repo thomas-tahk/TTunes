@@ -110,6 +110,8 @@ try {
   await shot(page, "listener-375", 375, 812, true);
   check(await noScroll(page), "The Set listener: no horizontal scroll at 375px");
   await page.setViewportSize({ width: 1280, height: 800 });
+  // Intentional (M6 B): wait for React to re-render the radios after the resize
+  await page.locator(".look-switch legend").first().waitFor();
   const pairs = await page.evaluate(() => {
     const cv = document.createElement("canvas"); cv.width = cv.height = 1;
     const cx = cv.getContext("2d", { willReadFrequently: true });
@@ -168,8 +170,10 @@ try {
     await page.keyboard.press("Escape");
   }
   await page.setViewportSize({ width: 1280, height: 800 });
+  // Intentional (M6 B): wait for React to re-render the radios after the resize
+  await page.locator(".look-switch legend").first().waitFor();
   await page.getByRole("button", { name: "Request a song", exact: true }).click();
-  await page.getByRole("heading", { name: "Queue & requests" }).waitFor();
+  await page.getByRole("heading", { name: "Request a song" }).waitFor();
   await page.getByTestId("feed-row").first().waitFor();
   check((await page.getByTestId("feed-row").count()) === 2, "both request slips render in the drawer");
   await shot(page, "listener-drawer-1280", 1280, 800);

@@ -157,7 +157,8 @@ const measure = (page) => page.evaluate(() => {
   const open = await page.locator("header").boundingBox();
   console.log(`header height @375x812: ${Math.round(open.height)}px with the menu open`);
   for (const [name, check1] of [["Stacked", "layout"], ["The Set", "look"], ["Afterglow", "look"], ["Cream", "panel"], ["Side", "layout"]]) {
-    await page.getByRole("radio", { name }).check({ force: true });
+    // Intentional (M6 B): at <= 480px the three groups are native selects, not radios.
+    await page.locator(`select[name=${check1}]`).selectOption({ label: name });
     const now = await page.evaluate(() => ({ name: document.querySelector("#req-name")?.value, link: document.querySelector("#req-link")?.value }));
     check(now.name === "Keeper" && now.link === "https://youtu.be/musicVid001", `typed request text survives choosing ${name} (${check1})`);
   }
@@ -228,11 +229,11 @@ for (const [id, name] of PANELS) {
     const bad = m.rings.filter((r) => !r.ok || r.ratio < 3);
     check(m.rings.length >= 2 && bad.length === 0, `${id} / ${tab}: focus ring visible (>= 2px, >= 3:1) on ${m.rings.length} controls ${bad.map((r) => `${r.el} ${r.ratio.toFixed(2)}`).join("; ")}`);
     if (tab === "Requests") {
-      check(m.chips.length >= 2 && m.chips.every((c) => c.ratio >= 4.5), `${id}: ${m.chips.length} waiting/approve chips shown and readable (worst ${Math.min(...m.chips.map((c) => c.ratio)).toFixed(2)}:1)`);
+      check(m.chips.length === 1 && m.chips.every((c) => c.ratio >= 4.5), `${id}: ${m.chips.length} waiting/approve chips shown and readable (worst ${Math.min(...m.chips.map((c) => c.ratio)).toFixed(2)}:1)`);
       if (id === "dark") { // negative control: a chip colour that is too faint must be caught by this very measurement
         await page.addStyleTag({ content: ".drawer .status-waiting, .drawer .mode-approve { color: #8a7a9a !important; background: #8f7f9f !important; }" });
         const broken = await measure(page);
-        check(broken.chips.length >= 2 && broken.chips.some((c) => c.ratio < 4.5), `negative control: a broken chip colour is caught (worst ${Math.min(...broken.chips.map((c) => c.ratio)).toFixed(2)}:1)`);
+        check(broken.chips.length === 1 && broken.chips.some((c) => c.ratio < 4.5), `negative control: a broken chip colour is caught (worst ${Math.min(...broken.chips.map((c) => c.ratio)).toFixed(2)}:1)`);
         await page.reload();
         await page.getByTestId("now-title").waitFor();
         await openDrawer(page);
@@ -325,7 +326,7 @@ for (const [id] of PANELS) for (const [layout, w, h] of IN_FLOW) {
     check(m.text.length > 5 && lows.length === 0, `${where} / ${tab}: all ${m.text.length} text items >= 4.5:1 over the page gradient ${lows.map((t) => `${t.el} ${t.ratio.toFixed(2)}`).join("; ")}`);
     const bad = m.rings.filter((r) => !r.ok || r.ratio < 3);
     check(bad.length === 0, `${where} / ${tab}: focus rings visible on ${m.rings.length} controls ${bad.map((r) => `${r.el} ${r.ratio.toFixed(2)}`).join("; ")}`);
-    if (tab !== "Add song" && tab !== "Owner tools") check(m.chips.length >= 2 && m.chips.every((c) => c.ratio >= 4.5), `${where}: waiting/approve chips readable (${m.chips.length}, worst ${Math.min(...m.chips.map((c) => c.ratio)).toFixed(2)}:1)`);
+    if (tab !== "Add song" && tab !== "Owner tools") check(m.chips.length === 1 && m.chips.every((c) => c.ratio >= 4.5), `${where}: waiting/approve chips readable (${m.chips.length}, worst ${Math.min(...m.chips.map((c) => c.ratio)).toFixed(2)}:1)`);
   }
   if (SHOTS && id === "cream" && layout === "side") await page.screenshot({ path: `${SHOTS}phone-cream-375.png` });
   await page.context().close();

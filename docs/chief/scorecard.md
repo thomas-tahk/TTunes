@@ -6,3 +6,4 @@
 | M4 portfolio | — (not seen yet) | 2 (demo = live URL, not a video; no names in the image) | —/3 asked | 0/1 | 2/2 (0) | same day |
 | M4 redesign | 1 (focus outline covers labels; #46) + 3 taste notes | 0 | 2/2 (no objection) | 0/4 | 5/5 (0) | same day |
 | M5 layout & polish | — (not played yet; final review caught a build break the gates missed) | 3 (content filter idea; panel colour as a preference; one Settings menu) | —/3 asked | 0/6 | 7/8 (0; #44 closed, not reachable) | same day |
+| M6 frontend glow-up | — (not played yet) | ~8 (permission prompts, progress unclear, stop to switch apps) | —/1 asked | 0/6 | 6/6 (0) | 2 weeks, incl. a 4-day pause |

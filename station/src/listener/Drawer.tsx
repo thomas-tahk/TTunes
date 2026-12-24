@@ -47,7 +47,9 @@ export function Drawer({ open, owner, tab, stacked, onTab, onToggle, label, chil
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onToggle();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onToggle();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onToggle]);
@@ -69,8 +71,8 @@ export function Drawer({ open, owner, tab, stacked, onTab, onToggle, label, chil
       </button>}
       <aside id="drawer" className="drawer" aria-label="Queue and requests" hidden={!open && !stacked}>
         <div className="drawer-head">
-          <h2 ref={heading} tabIndex={-1}>
-            Queue &amp; requests
+          <h2 id="drawer-h" ref={heading} tabIndex={-1}>
+            {owner ? "Queue & requests" : label}
           </h2>
           {!stacked && (
             <button type="button" className="drawer-close" onClick={onToggle}>

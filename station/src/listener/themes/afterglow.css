@@ -8,6 +8,7 @@
 /* Scoped to <html data-look="afterglow"> so only one look applies; The Set lives in theset.css. */
 html[data-look="afterglow"] {
   /* palette */
+  --select-bg: #000; --select-ink: #fff; --select-edge: #fff; --select-label: #fff; /* phone Settings selects: white outline */
   --wash-hot: #C93C00; /* set per song by useWash; these are the AA-safe fallback */
   --wash-mid: #C2185B;
   --wash-deep: #3D0B5C;
@@ -26,23 +27,26 @@ html[data-look="afterglow"] {
   --font-display: "Anton", Impact, "Arial Narrow Bold", "Helvetica Neue Condensed Bold", sans-serif;
   --font-body: "Archivo", "Avenir Next", system-ui, sans-serif;
 
-& { background: #3D0B5C; }
+& { background: var(--wash-deep); transition: --wash-hot 1.4s ease, --wash-mid 1.4s ease, --wash-deep 1.4s ease; }
 body { font-family: var(--font-body); color: var(--on-wash); }
 
 /* ---------- page ---------- */
 .shell {
-  background: radial-gradient(120% 90% at 85% 10%, var(--wash-hot) 0, var(--wash-mid) 45%, var(--wash-deep) 100%);
-  transition: --wash-hot 1.4s ease, --wash-mid 1.4s ease, --wash-deep 1.4s ease;
+  background: radial-gradient(in oklch 120% 90% at 85% 10%, var(--wash-hot) 0, var(--wash-mid) 45%, var(--wash-deep) 100%);
+}
+@media (max-width: 999px) {
+  /* the song's colour owns a narrow page: a bigger hot disc, centred higher */
+  .shell { background: radial-gradient(in oklch 170% 120% at 70% 14%, var(--wash-hot) 0, var(--wash-hot) 30%, var(--wash-mid) 70%, var(--wash-deep) 100%); }
 }
 header { font-size: 1.05rem; font-weight: 600; }
 .wordmark { font-family: var(--font-display); font-size: 1.7rem; letter-spacing: 0.01em; }
 .on-air { border-radius: 3px; background: #fff; color: var(--wash-deep); font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; }
-.on-air i { background: var(--wash-mid); animation: blink 1.6s ease-in-out infinite; }
+.on-air i { background: var(--wash-hot); }
 .signin, .owner-badge { font-weight: 800; color: var(--on-wash); }
 .owner-badge { background: var(--drawer-bg); color: var(--ink); border-radius: 3px; }
 .signin:focus-visible, .btn:focus-visible, .drawer-tab:focus-visible, .settings-btn:focus-visible { outline: 3px solid var(--focus-on-wash); outline-offset: 3px; }
 
-.titles { background: rgba(0, 0, 0, 0.28); border-left: 8px solid var(--drawer-bg); }
+.titles { background: rgba(0, 0, 0, 0.28); border-left: 8px solid var(--accent-on-wash, var(--drawer-bg)); }
 .label { font-size: 0.85rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
 .titles .label, .titles h1 { background: rgba(0, 0, 0, 0.5); }
 h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
@@ -50,7 +54,7 @@ h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
 /* ---------- player ---------- */
 .player-frame { background: #000; }
 .player-frame.idle { background: linear-gradient(135deg, var(--wash-deep), #000); }
-.notice { background: rgba(0, 0, 0, 0.6); border-left-color: var(--drawer-bg); }
+.notice { background: rgba(0, 0, 0, 0.6); border-left-color: var(--accent-on-wash, var(--drawer-bg)); }
 
 /* song indicator: progress line + state marker under the player; real player state, never covers it */
 .song-indicator { font-weight: 800; font-size: 0.95rem; }
@@ -62,11 +66,12 @@ h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
 .song-indicator .progress span { background: #fff; }
 
 .btn { border-radius: 999px; background: #fff; color: var(--wash-deep); font-weight: 800; font-size: 1.1rem; cursor: pointer; }
-.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 1; background: transparent; color: #fff; border: 3px dashed currentColor; box-shadow: none; cursor: not-allowed; }
 .play { border-radius: 50%; font-size: 0; }
-.play-icon { margin-left: 8px; border-style: solid; border-width: 19px 0 19px 30px; border-color: transparent transparent transparent var(--wash-mid); }
+.play-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* named for screen readers; out of the grid so the triangle centres */
+.play-icon { margin-left: 8px; border-style: solid; border-width: 19px 0 19px 30px; border-color: transparent transparent transparent var(--wash-hot); }
 .up-next { border-color: #fff; font-size: 1.2rem; line-height: 1.3; }
-.up-next b { border-left-color: var(--drawer-bg); font-weight: 800; }
+.up-next b { border-left-color: var(--accent-on-wash, var(--drawer-bg)); font-weight: 800; }
 
 .request-line { font-size: 1rem; font-weight: 600; }
 footer .signin { font-size: 0.9rem; font-weight: 600; }
@@ -93,10 +98,10 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
 
 /* drawer content: flat, ruled rows instead of boxes */
 .drawer .btn { background: var(--ink); color: var(--drawer-bg); border-radius: 0; font-size: 1.05rem; }
-.drawer .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); }
-.btn.small { min-height: 48px; min-width: 96px; padding: 0 18px; font-size: 1rem; }
+.drawer .btn.ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn.small { min-height: 48px; min-width: 96px; padding: 0 15px; font-size: 1rem; }
 .requests { display: flex; flex-direction: column; gap: 30px; }
-.drawer label { display: block; margin: 14px 0 8px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.drawer label { display: block; margin: 20px 0 8px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .drawer input, .drawer textarea { width: 100%; min-height: 48px; padding: 10px 0; border: 0; border-bottom: 4px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font-size: 1.1rem; font-weight: 600; resize: vertical; }
 .drawer input::placeholder { color: var(--ink-soft); opacity: 1; }
 .owner-row input { flex: 1; width: auto; min-width: 0; }
@@ -121,7 +126,7 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
 .song-card-length { margin: 0; color: #e9dcf5; font-weight: 800; }
 .song-card-status p { margin: 0; font-weight: 800; }
 .song-card-body .btn { background: var(--drawer-bg); color: var(--ink); margin-top: 0; width: auto; }
-.song-card-body .btn.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 3px #fff; }
+.song-card-body .btn.ghost { background: transparent; color: #fff; border-color: #fff; }
 .song-card-body :focus-visible { outline-color: #fff; }
 .song-card-body .owner-error { color: #fff; } /* errors for this song show inside its card, on the dark panel */
 .owner-meta { display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
@@ -134,19 +139,20 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
 
 .feed-row { padding: 12px 0; border-bottom: 1px solid var(--rule); }
 .feed-row img { border-radius: 50%; }
-.feed-name { font-weight: 800; white-space: nowrap; text-overflow: ellipsis; }
+.feed-name { font-weight: 800; }
+.feed-len { font-variant-numeric: tabular-nums; }
 .feed-dedication { margin-top: 4px !important; font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: 1.15rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 
-.chip { display: inline-block; padding: 4px 10px; font-size: 0.78rem; font-weight: 800; white-space: nowrap; border: 2px solid var(--ink); color: var(--ink); }
+.chip { display: inline-block; padding: 4px 10px; font-size: 0.8125rem; font-weight: 800; white-space: nowrap; border: 2px solid var(--ink); color: var(--ink); }
 .mode-open, .status-queued { background: var(--ink); color: var(--drawer-bg); }
 .mode-approve, .status-waiting { background: #fff; color: var(--ink); }
 .mode-off { background: transparent; color: var(--bad); border-color: var(--bad); }
-.status-playing { background: var(--wash-mid); border-color: var(--wash-mid); color: #fff; }
+.status-playing { background: var(--wash-hot); border-color: var(--wash-hot); color: #fff; }
 .status-played, .status-expired { background: transparent; color: var(--ink-soft); border-color: var(--ink-soft); }
 .chip.in-library { background: transparent; }
 .waiting-badge { background: var(--ink); color: var(--drawer-bg); min-width: 28px; text-align: center; font-size: 0.9rem; }
 .seg { min-height: 64px; padding: 8px 10px; border: 3px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; gap: 2px; text-align: left; }
-.seg small { font-size: 0.78rem; }
+.seg small { font-size: 0.875rem; }
 .seg.on { background: var(--ink); color: var(--drawer-bg); }
 
 /* look switch (header): two native radios styled as a segmented control */
@@ -159,6 +165,11 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
 .settings-panel { background: rgba(0, 0, 0, 0.5); }
 .look-switch label:focus-within { outline: 3px solid var(--drawer-bg); outline-offset: 3px; }
 
+/* Side desk only: the plate hugs its content and its bottom meets the player's (in a phone column it would right-align). */
+@media (min-width: 1000px) {
+  &[data-layout="side"] .titles { align-self: end; }
+}
+
 /* ---------- narrow (sizes and places are in layout.css) ---------- */
 @media (max-width: 999px) {
   .play-icon { border-width: 14px 0 14px 23px; margin-left: 6px; }
@@ -168,9 +179,6 @@ footer .signin { font-size: 0.9rem; font-weight: 600; }
   .drawer-head h2 { font-size: 2.3rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .on-air i { animation: none !important; }
-  .shell { transition: none; }
+  & { transition: none; }
 }
 }
-
-@keyframes blink { 50% { opacity: 0.35; } }
