@@ -124,6 +124,10 @@ html[data-look] .drawer .feed-head h3, html[data-look] .drawer .request-box h3 {
 .feed-title { display: block; }
 .mod-actions { grid-column: 1 / -1; margin-top: 4px; }
 .feed-row .mod-actions .btn.small { min-width: 88px; padding: 0 11px; }
+@media (max-width: 340px) { /* the three decisions share one row, and the stamp keeps clear of the slip's edge */
+  .feed-row .mod-actions .btn.small { min-width: 72px; padding: 0 6px; }
+  html[data-look] .feed-row .chip { padding-inline: 6px; }
+}
 .feed .owner-done, .feed .owner-error { margin: 10px 0 0; }
 .request-settings h2 { display: flex; align-items: center; gap: 10px; }
 .request-settings .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -140,7 +144,7 @@ html[data-look] .drawer .owner-controls.request-settings h2 { font-family: inher
   .up-next b { font-size: 1.4rem; }
   .play { width: 96px; height: 96px; }
   header { padding: 12px 0; }
-  footer { margin-top: 2px; }
+  footer { margin-top: 2px; padding-bottom: 12px; }
   /* a phone: the player is a full-bleed band; the drawer, when it is in flow, is a full-bleed section */
   .player-stage {
     --pw: min(calc(100% + 2 * var(--pad)), max(356px, calc((100dvh - 306px) * 16 / 9)));

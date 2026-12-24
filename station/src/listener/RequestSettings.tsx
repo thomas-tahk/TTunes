@@ -8,11 +8,16 @@ const CHOICES: { mode: Mode; label: string; hint: string }[] = [
 ];
 
 export function RequestSettings({ feed, onMode, onReload }: { feed: OwnerFeed; onMode: (mode: Mode) => void; onReload: () => void }) {
-  const waiting = feed.status === "ready" ? feed.waitingCount : 0;
   return (
     <div className="owner-controls request-settings" data-testid="request-settings">
       <h2 id="request-settings-h">
-        <span className="sr-only">Requests</span> <span className="chip waiting-badge" data-testid="waiting-badge" aria-label={`${waiting} waiting for approval`}>{waiting}</span> <span aria-hidden="true">waiting for approval</span>
+        <span className="sr-only">Requests</span>
+        {feed.status === "ready" && (
+          <>
+            <span className="chip waiting-badge" data-testid="waiting-badge" aria-label={`${feed.waitingCount} waiting for approval`}>{feed.waitingCount}</span>
+            <span aria-hidden="true">waiting for approval</span>
+          </>
+        )}
       </h2>
       {feed.status === "loading" && <p>Loading…</p>}
       {feed.status === "error" && (

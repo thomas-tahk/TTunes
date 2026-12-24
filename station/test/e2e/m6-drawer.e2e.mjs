@@ -92,6 +92,7 @@ try {
       const heads = await page.locator("#drawer h2").allTextContents();
       const tabLabel = (await page.locator(".drawer-tab").textContent()).trim();
       check(heads.length === 1 && heads[0].trim() === tabLabel, `${label}: listener drawer has exactly one h2, "${heads[0]?.trim()}", equal to the tab label "${tabLabel}" (${heads.length} h2)`);
+      check((await page.locator(".request-box").getAttribute("aria-labelledby")) === "drawer-h", `${label}: the form is named by the drawer heading`);
       check((await page.locator(".request-box h3").count()) === 0, `${label}: listener form has no second "Request a song" heading`);
       if (w === 320) { const f = await rowsFit(page); check(f.out === 0 && !f.scrolls, `${label}: every feed row is inside the list (${f.out} cut off, scrolls ${f.scrolls})`); }
       const bad = await clipped(page);
@@ -120,12 +121,18 @@ try {
       check(order.before, `${who}: first .feed-row comes before .request-box in DOM order`);
       check(order.h2 === "Queue & requests", `${who}: drawer heading stays "Queue & requests"`);
       check(order.feedHead === 0, `${who}: no feed heading or Open chip for the owner`);
+      const visible = await owner.locator("#drawer").getByText("Requests", { exact: true }).evaluateAll((els) => els.filter((e) => !e.closest(".drawer-tabs") && !e.classList.contains("sr-only")).length);
+      check(visible === 0, `${who}: the tab's "Requests" is not repeated as a visible heading`);
+      const tabGap = await owner.evaluate(() => document.querySelector("[data-testid=waiting-badge]").getBoundingClientRect().top - document.querySelector(".drawer-tabs").getBoundingClientRect().bottom);
+      check(tabGap >= 12 && tabGap <= 40, `${who}: tabs to the waiting count is ${Math.round(tabGap)}px (12-40)`);
       check(order.boxHead === "Request a song", `${who}: request form has its own "Request a song" heading`);
       if (w === 320) {
         const f = await rowsFit(owner);
         check(f.out === 0 && !f.scrolls, `${who}: every feed row is inside the list (${f.out} cut off, scrolls ${f.scrolls})`);
         const tops = await owner.locator(".drawer-tab-btn").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
         check(tops.length === 3 && new Set(tops).size === 1, `${who}: all three tabs share one row (tops ${tops})`);
+        const acts = await owner.locator(".feed-row").first().locator(".mod-actions button").evaluateAll((els) => els.map((e) => e.offsetTop));
+        check(acts.length === 3 && new Set(acts).size === 1, `${who}: Approve, Deny and Remove share one row (tops ${acts})`);
       }
       const ownerBad = await clipped(owner);
       check(ownerBad.length === 0, `${who}: feed name and title not clipped ${ownerBad.join("; ")}`);
@@ -156,6 +163,39 @@ try {
     });
     check(ratio.ratio >= 4.5, `cream panel: real song card "Add to queue" ${ratio.fg} on ${ratio.bg} is ${ratio.ratio.toFixed(2)}:1 (>= 4.5)`);
     await page.screenshot({ path: `${SHOTS}afterglow-cream-song-card.png` });
+    await page.context().close();
+  }
+  // Deciding one of several waiting requests, above a long history: the next one to decide stays on screen.
+  await db.query("insert into requests (video_id, title, duration_sec, name, status, listener_id, created_at) select 'moreWait00' || g, 'Waiting ' || g, 900, 'Waiter ' || g, 'waiting', 'w' || g, now() - interval '20 minutes' from generate_series(1, 6) g");
+  await db.query("insert into requests (video_id, title, duration_sec, name, status, listener_id) select 'playedVid' || g, 'Old ' || g, 200, 'Past ' || g, 'played', 'p' || g from generate_series(10, 24) g");
+  for (const look of ["afterglow", "theset"]) for (const [w, h] of [[390, 844], [1280, 800]]) {
+    const page = await open({ look, layout: "side", w, h, owner: true });
+    const names = await page.locator(".feed-name").allTextContents();
+    const rowOf = (name) => page.locator(".feed-row").filter({ has: page.getByText(name, { exact: true }) });
+    await rowOf(names[0]).getByRole("button", { name: /^Approve/ }).click();
+    await rowOf(names[0]).locator(".status-waiting").waitFor({ state: "detached" });
+    await page.waitForTimeout(400);
+    const next = await rowOf(names[1]).getByRole("button", { name: /^Approve/ }).boundingBox();
+    check(next.y >= 0 && next.y + next.height <= h, `${look} @${w}: after approving, the next request's Approve is on screen (y ${Math.round(next.y)} of ${h})`);
+    check((await page.evaluate(() => document.activeElement.querySelector(".feed-name")?.textContent)) === names[0], `${look} @${w}: focus stays on the approved row`);
+    await page.context().close();
+  }
+  // The count is unknown until the list loads, so a failed load never claims "0 waiting".
+  {
+    const page = await open({ look: "afterglow", layout: "side", w: 390, h: 844, owner: true });
+    await page.route("**/api/owner/requests", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "not json" }));
+    await page.reload();
+    await openDrawer(page, "Requests");
+    await page.locator(".request-settings [role=alert]").waitFor();
+    check((await page.getByText("waiting for approval", { exact: true }).count()) === 0 && (await page.getByTestId("waiting-badge").count()) === 0, "failed load: no waiting count shown");
+    await page.context().close();
+  }
+  await db.query("update settings set value = 'off' where key = 'request_mode'");
+  for (const look of ["afterglow", "theset"]) {
+    const page = await open({ look, layout: "side", w: 390, h: 844 });
+    const heads = await page.locator("#drawer :is(h2, h3)").allTextContents();
+    check(heads.length === 1 && heads[0].trim() === "Requests", `${look}: requests off, one heading "Requests" (${heads})`);
+    check(await page.evaluate(() => [...document.querySelectorAll("[aria-labelledby]")].every((e) => document.getElementById(e.getAttribute("aria-labelledby")))), `${look}: requests off, every aria-labelledby has a target`);
     await page.context().close();
   }
   check(errors.length === 0, `no console errors (${errors.join(" | ")})`);

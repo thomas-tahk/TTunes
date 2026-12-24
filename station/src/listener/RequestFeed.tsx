@@ -14,8 +14,13 @@ const STATUS_LABEL: Record<RequestStatus, string> = {
   denied: "Denied",
 };
 
-/** Owner view: requests waiting for a decision lead; order is otherwise kept. */
-const waitingFirst = (items: FeedItem[]) => [...items.filter((i) => i.status === "waiting"), ...items.filter((i) => i.status !== "waiting")];
+/** Owner view: requests waiting for a decision lead; order is otherwise kept.
+ *  One decided while this list is open keeps its place, so the next one to decide stays beside it. */
+function useWaitingFirst(items: FeedItem[]) {
+  const led = useRef(new Set<number>());
+  for (const item of items) if (item.status === "waiting") led.current.add(item.id);
+  return [...items.filter((i) => led.current.has(i.id)), ...items.filter((i) => !led.current.has(i.id))];
+}
 
 function Row({ item, moderation }: { item: FeedItem; moderation?: Moderation }) {
   const li = useRef<HTMLLIElement>(null);
@@ -46,6 +51,8 @@ function Row({ item, moderation }: { item: FeedItem; moderation?: Moderation }) 
 
 /** `titled` false: the drawer heading already reads "Requests" (listener, requests off), so the list drops its own. */
 export function RequestFeed({ feed, retry, moderation, titled = true }: { feed: FeedState; retry: () => void; moderation?: Moderation; titled?: boolean }) {
+  const requests = feed.status === "ready" ? feed.requests : [];
+  const ownerOrder = useWaitingFirst(requests);
   return (
     <section className="feed" aria-labelledby={moderation ? "request-settings-h" : titled ? "feed-h" : "drawer-h"}>
       {/* The owner's settings block above already names this list and shows the mode. */}
@@ -67,10 +74,10 @@ export function RequestFeed({ feed, retry, moderation, titled = true }: { feed: 
           <button type="button" className="btn small ghost" onClick={retry}>Try again</button>
         </div>
       )}
-      {feed.status === "ready" && feed.requests.length === 0 && <p className="feed-note">No requests yet. Be the first.</p>}
-      {feed.status === "ready" && feed.requests.length > 0 && (
+      {feed.status === "ready" && requests.length === 0 && <p className="feed-note">No requests yet. Be the first.</p>}
+      {requests.length > 0 && (
         <ul className="feed-list" data-testid="feed">
-          {(moderation ? waitingFirst(feed.requests) : feed.requests).map((item) => <Row key={item.id} item={item} moderation={moderation} />)}
+          {(moderation ? ownerOrder : requests).map((item) => <Row key={item.id} item={item} moderation={moderation} />)}
         </ul>
       )}
     </section>
