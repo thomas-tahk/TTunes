@@ -6,11 +6,23 @@ const LOOKS: { id: Look; label: string }[] = [
 ];
 
 /** Per-browser choice of look, for listener and owner alike. Native radios give arrow-key and screen-reader behaviour. */
-export function LookSwitch({ look, onChange }: { look: Look; onChange: (next: Look) => void }) {
+export function LookSwitch({ look, onChange, compact }: { look: Look; onChange: (next: Look) => void; compact?: boolean }) {
   const choose = (next: Look) => {
     onChange(next);
     applyLook(next);
   };
+  if (compact) {
+    return (
+      <label className="select-field">
+        <span>Look</span>
+        <select name="look" value={look} onChange={(e) => choose(e.target.value as Look)}>
+          {LOOKS.map((o) => (
+            <option key={o.id} value={o.id}>{o.label}</option>
+          ))}
+        </select>
+      </label>
+    );
+  }
   return (
     <fieldset className="look-switch">
       <legend>Look</legend>
