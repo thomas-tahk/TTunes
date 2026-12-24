@@ -133,6 +133,12 @@ try {
         check(tops.length === 3 && new Set(tops).size === 1, `${who}: all three tabs share one row (tops ${tops})`);
         const acts = await owner.locator(".feed-row").first().locator(".mod-actions button").evaluateAll((els) => els.map((e) => e.offsetTop));
         check(acts.length === 3 && new Set(acts).size === 1, `${who}: Approve, Deny and Remove share one row (tops ${acts})`);
+        for (const width of [341, 344, 360]) {
+          await owner.setViewportSize({ width, height: h });
+          const row = await owner.locator(".feed-row").first().locator(".mod-actions button").evaluateAll((els) => els.map((e) => e.offsetTop));
+          check(new Set(row).size === 1, `${who}: the three decisions still share one row at ${width}px (tops ${row})`);
+        }
+        await owner.setViewportSize({ width: w, height: h });
       }
       const ownerBad = await clipped(owner);
       check(ownerBad.length === 0, `${who}: feed name and title not clipped ${ownerBad.join("; ")}`);
@@ -182,6 +188,17 @@ try {
     await openDrawer(page, "Requests");
     const top = await page.getByTestId("feed-row").first().locator(".chip").textContent();
     check(top === "Waiting for approval", `${look} @${w}: reopened, the list starts with a waiting request (${top})`);
+    await page.context().close();
+  }
+  // Stacked never closes its list: coming back to the browser tab starts the order over.
+  {
+    const page = await open({ look: "afterglow", layout: "stacked", w: 1280, h: 800, owner: true });
+    const first = page.getByTestId("feed-row").first();
+    await first.getByRole("button", { name: /^Deny/ }).click();
+    await first.locator(".status-denied").waitFor();
+    await page.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => true }); document.dispatchEvent(new Event("visibilitychange")); delete document.hidden; });
+    await page.waitForTimeout(100);
+    check((await first.locator(".chip").textContent()) === "Waiting for approval", "stacked: after leaving the browser tab, the list starts with a waiting request");
     await page.context().close();
   }
   // The count is unknown until the list loads, so a failed load never claims "0 waiting".

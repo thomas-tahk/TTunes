@@ -8,7 +8,7 @@ export interface Wash {
 
 /** The look when extraction fails: magenta -> orange -> violet, already darkened to pass AA with white text. */
 export const FALLBACK_WASH: Wash = { hot: "#C93C00", mid: "#C2185B", deep: "#3D0B5C" };
-const AA = 4.6; // 4.5 plus a hair, so rounding never sinks it
+const AA = 4.85; // 4.5 plus room for the gradient: the blend between two colours can be lighter than both (wash.test.ts)
 
 const channel = (v: number) => {
   const s = v / 255;
@@ -33,7 +33,7 @@ export function rgbToOklch([r, g, b]: Rgb): Lch {
   return { L, C: Math.hypot(a, bb), h: ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360 };
 }
 
-const oklchToLinear = ({ L, C, h }: Lch): Rgb => {
+export const oklchToLinear = ({ L, C, h }: Lch): Rgb => {
   const a = C * Math.cos((h * Math.PI) / 180);
   const b = C * Math.sin((h * Math.PI) / 180);
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;

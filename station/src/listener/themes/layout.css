@@ -124,7 +124,7 @@ html[data-look] .drawer .feed-head h3, html[data-look] .drawer .request-box h3 {
 .feed-title { display: block; }
 .mod-actions { grid-column: 1 / -1; margin-top: 4px; }
 .feed-row .mod-actions .btn.small { min-width: 88px; padding: 0 11px; }
-@media (max-width: 340px) { /* the three decisions share one row, and the stamp keeps clear of the slip's edge */
+@media (max-width: 359px) { /* the three decisions share one row, and the stamp keeps clear of the slip's edge */
   .feed-row .mod-actions .btn.small { min-width: 72px; padding: 0 6px; }
   html[data-look] .feed-row .chip { padding-inline: 6px; }
 }

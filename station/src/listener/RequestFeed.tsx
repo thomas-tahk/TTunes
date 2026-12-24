@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type Moderation, ModerationActions } from "./ModerationActions.tsx";
 import { minutes } from "./ownerFetch.ts";
 import type { Action } from "./useOwnerRequests.ts";
@@ -15,9 +15,20 @@ const STATUS_LABEL: Record<RequestStatus, string> = {
 };
 
 /** Owner view: requests waiting for a decision lead; order is otherwise kept.
- *  One decided while this list is open keeps its place, so the next one to decide stays beside it. */
+ *  One decided while this list is open keeps its place, so the next one to decide stays beside it.
+ *  Leaving the browser tab starts over: Stacked never closes the list, so that is its only "reopen". */
 function useWaitingFirst(items: FeedItem[]) {
   const led = useRef(new Set<number>());
+  const [, reorder] = useState(0);
+  useEffect(() => {
+    const startOver = () => {
+      if (!document.hidden) return;
+      led.current.clear();
+      reorder((n) => n + 1);
+    };
+    document.addEventListener("visibilitychange", startOver);
+    return () => document.removeEventListener("visibilitychange", startOver);
+  }, []);
   for (const item of items) if (item.status === "waiting") led.current.add(item.id);
   return [...items.filter((i) => led.current.has(i.id)), ...items.filter((i) => !led.current.has(i.id))];
 }

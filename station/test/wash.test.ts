@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { darkenForWhiteText, FALLBACK_WASH, oklchToRgb, rgbToOklch, washFromPixels, whiteContrast, type Rgb } from "../src/listener/wash.ts";
+import { darkenForWhiteText, FALLBACK_WASH, oklchToLinear, oklchToRgb, rgbToOklch, washFromPixels, whiteContrast, type Rgb } from "../src/listener/wash.ts";
 
 const rgbOf = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
 const solid = (rgb: Rgb, n = 16) => Array.from({ length: n }, () => [...rgb, 255]).flat();
@@ -37,6 +37,25 @@ describe("wash", () => {
       const wash = washFromPixels(solid([r, g, b]));
       if (wash) for (const hex of Object.values(wash)) expect(whiteContrast(rgbOf(hex)), `${[r, g, b]} -> ${hex}`).toBeGreaterThanOrEqual(4.6);
     }
+  });
+
+  // The page paints the blend between the colours, which can be lighter than both ends. The browser clips what the screen cannot show.
+  it("white text passes AA all along the gradient, for the 216-swatch grid and a green cover", () => {
+    const steps = [10, 60, 110, 160, 210, 250];
+    const covers: Rgb[] = [rgbOf("#158400"), ...steps.flatMap((r) => steps.flatMap((g) => steps.map((b): Rgb => [r, g, b])))];
+    const lowest = { ratio: Infinity, at: "" };
+    for (const cover of covers) {
+      const wash = washFromPixels(solid(cover));
+      if (!wash) continue;
+      const [hot, mid, deep] = [wash.hot, wash.mid, wash.deep].map((hex) => rgbToOklch(rgbOf(hex)));
+      for (const [from, to] of [[hot, mid], [mid, deep]]) for (let t = 0; t <= 1; t += 0.05) {
+        const turn = ((to.h - from.h + 540) % 360) - 180;
+        const [r, g, b] = oklchToLinear({ L: from.L + (to.L - from.L) * t, C: from.C + (to.C - from.C) * t, h: (from.h + turn * t + 360) % 360 }).map((v) => Math.min(1, Math.max(0, v)));
+        const ratio = 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+        if (ratio < lowest.ratio) Object.assign(lowest, { ratio, at: `${cover} at ${t.toFixed(2)}` });
+      }
+    }
+    expect(lowest.ratio, lowest.at).toBeGreaterThanOrEqual(4.5);
   });
 
   it("gives null for a tinted grey", () => {
