@@ -27,7 +27,7 @@ export function Drawer({ open, owner, tab, stacked, onTab, onToggle, label, chil
   const opener = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
   const wasStacked = useRef(stacked);
-  // The slide (motion.css) is for the user's own open/close, not for a layout switch that shows or hides the drawer.
+  // The slide (motion.css) is for the user's own open, not for a layout switch that shows the drawer.
   const [slide, setSlide] = useState(false);
   const [layoutSeen, setLayoutSeen] = useState(stacked);
   if (layoutSeen !== stacked) {

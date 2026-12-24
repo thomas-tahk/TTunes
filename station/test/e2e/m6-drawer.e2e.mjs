@@ -178,6 +178,10 @@ try {
     const next = await rowOf(names[1]).getByRole("button", { name: /^Approve/ }).boundingBox();
     check(next.y >= 0 && next.y + next.height <= h, `${look} @${w}: after approving, the next request's Approve is on screen (y ${Math.round(next.y)} of ${h})`);
     check((await page.evaluate(() => document.activeElement.querySelector(".feed-name")?.textContent)) === names[0], `${look} @${w}: focus stays on the approved row`);
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await openDrawer(page, "Requests");
+    const top = await page.getByTestId("feed-row").first().locator(".chip").textContent();
+    check(top === "Waiting for approval", `${look} @${w}: reopened, the list starts with a waiting request (${top})`);
     await page.context().close();
   }
   // The count is unknown until the list loads, so a failed load never claims "0 waiting".

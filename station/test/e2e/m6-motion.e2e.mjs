@@ -132,10 +132,20 @@ try {
     check((await css(seg, "boxShadow")) + (await css(seg, "backgroundImage")) !== segRest, `${l}: .seg hover changes box-shadow or tint`);
     await shot(page, `${l}-seg-hover`);
     await page.mouse.move(5, 5);
-    await page.locator(".drawer-tab").click();
-    await page.waitForTimeout(100);
-    check((await css(page.locator(".drawer"), "transform")) !== "none", `${l}: drawer closing at 100ms is still moving`);
-    await page.waitForTimeout(350);
+    // The player widens the moment the drawer closes, so nothing may still be sliding out over it.
+    const covered = await page.evaluate(async () => {
+      const hits = [];
+      document.querySelector(".drawer-tab").click();
+      for (const start = performance.now(); performance.now() - start < 400; await new Promise(requestAnimationFrame)) {
+        const player = document.querySelector(".player-host").getBoundingClientRect();
+        for (const sel of [".drawer", ".drawer-tab"]) {
+          const r = document.querySelector(sel).getBoundingClientRect();
+          if (r.width && r.left < player.right && r.right > player.left && r.top < player.bottom && r.bottom > player.top) hits.push(sel);
+        }
+      }
+      return [...new Set(hits)];
+    });
+    check(covered.length === 0, `${l}: nothing covers the player while the drawer closes (${covered.join(", ") || "clear"})`);
     check(!(await page.locator(".drawer").isVisible()), `${l}: drawer hidden after close`);
   }
 

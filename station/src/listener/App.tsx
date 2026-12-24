@@ -135,7 +135,8 @@ export function App() {
             {owner && <RequestSettings feed={ownerRequests.feed} onMode={(mode) => void ownerRequests.setMode(mode)} onReload={() => void ownerRequests.reload()} />}
             {owner ? (
               <>
-                <RequestFeed feed={ownerRequests.feed} retry={() => void ownerRequests.reload()} moderation={moderation} />
+                {/* A new key per visit: each time the owner opens this list, undecided requests lead again. */}
+                <RequestFeed key={`${drawerOpen}-${drawerTab}`} feed={ownerRequests.feed} retry={() => void ownerRequests.reload()} moderation={moderation} />
                 {boxMode !== "off" && <RequestBox mine={mine} mode={boxMode} owner onPosted={posted} />}
               </>
             ) : (
